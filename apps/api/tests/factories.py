@@ -1,0 +1,40 @@
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+from invoice_agent.invoices.models import Currency, Invoice, LineItem, Party
+
+
+def make_line_item(**overrides: Any) -> LineItem:
+    fields: dict[str, Any] = {
+        "description": "Standing desk",
+        "quantity": Decimal("2"),
+        "unit_price": Decimal("450.00"),
+        "amount": Decimal("900.00"),
+        "tax_rate": Decimal("20"),
+    }
+    return LineItem(**(fields | overrides))
+
+
+def make_invoice(**overrides: Any) -> Invoice:
+    fields: dict[str, Any] = {
+        "invoice_number": "INV-1042",
+        "issue_date": date(2026, 11, 3),
+        "due_date": date(2026, 12, 3),
+        "currency": Currency.GBP,
+        "supplier": Party(name="Northwind Office Supply Ltd", tax_id="GB123456789"),
+        "customer": Party(name="Harbour Analytics Ltd"),
+        "line_items": (
+            make_line_item(),
+            make_line_item(
+                description="Monitor arm",
+                quantity=Decimal("4"),
+                unit_price=Decimal("75.00"),
+                amount=Decimal("300.00"),
+            ),
+        ),
+        "subtotal": Decimal("1200.00"),
+        "tax_total": Decimal("240.00"),
+        "total": Decimal("1440.00"),
+    }
+    return Invoice(**(fields | overrides))
