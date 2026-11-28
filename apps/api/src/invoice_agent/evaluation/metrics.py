@@ -23,6 +23,7 @@ class SampleOutcome:
     seconds: float
     usage: TokenUsage
     error: str | None = None
+    model_version: str | None = None
 
 
 @dataclass(frozen=True)
