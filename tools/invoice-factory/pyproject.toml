@@ -1,0 +1,24 @@
+[project]
+name = "invoice-factory"
+version = "0.1.0"
+description = "Generates fictional invoices with exact ground truth for evaluating extraction."
+authors = [{ name = "artempan", email = "59053934+ArtemPan@users.noreply.github.com" }]
+requires-python = ">=3.15"
+dependencies = [
+    "faker>=40.63.0",
+    "invoice-agent",
+    "jinja2>=3.1.6",
+    "pillow>=13.0.0",
+    "playwright>=1.65.2",
+    "pypdf>=7.2.0",
+]
+
+[project.scripts]
+invoice-factory = "invoice_factory.cli:main"
+
+[tool.uv.sources]
+invoice-agent = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

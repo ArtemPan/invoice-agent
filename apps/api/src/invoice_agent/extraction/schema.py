@@ -18,7 +18,10 @@ class ExtractedLineItem(BaseModel):
     quantity: str | None = Field(default=None, description=AMOUNT_HINT)
     unit_price: str | None = Field(default=None, description=AMOUNT_HINT)
     amount: str | None = Field(default=None, description=f"Line total before tax. {AMOUNT_HINT}")
-    tax_rate: str | None = Field(default=None, description="Tax rate in percent, for example 20. Empty if not shown.")
+    tax_rate: str | None = Field(
+        default=None,
+        description="Tax rate printed on this line in percent, e.g. 20. Empty when the rate is only in the totals.",
+    )
 
 
 class ExtractedInvoice(BaseModel):

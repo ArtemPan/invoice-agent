@@ -14,3 +14,4 @@ Rules:
 - The supplier is the company that issued the invoice and will be paid. The customer is the company being billed.
 - List every line item in the order printed, including shipping or service charges shown as lines.
 - Line amount means the line total before tax.
+- A tax rate belongs to a line only when the line itself shows it. When the rate appears only in the totals, leave the line tax rate empty.
