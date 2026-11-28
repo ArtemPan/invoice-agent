@@ -17,7 +17,26 @@ Phase 1 of a larger accounts payable assistant: mailbox ingestion, price change 
 
 ## Evaluation
 
-EVALUATION_TABLE
+Measured on 28 November 2026 with `gemini-3.5-flash-lite` on the free tier ([full report](docs/evaluation/2026-11-28-gemini-3.5-flash-lite.md)):
+
+| Metric | Result |
+| --- | --- |
+| Fields extracted correctly | 99.7% (1520 of 1525) |
+| Invoices with every field correct | 35 of 37 |
+| Final status as expected | 39 of 40 |
+| Document type recognised (invoice, credit note, other) | 40 of 40 |
+| Invoices with a deliberate error sent to review | 3 of 4 |
+| Technical failures | 0 |
+| Median time per document | 12 s on the free tier |
+| Estimated cost per 100 documents at list prices | $0.18 |
+
+What the run found:
+
+- On one scan the model read the postcode `L0 5HG` as `Lo 5HG`, the classic zero and letter O confusion.
+- On one UK VAT invoice the model left out the line tax rates, so the tax rule had nothing to check and a deliberately wrong tax total passed. This is the one wrong final status, and it is listed under [Limitations](#limitations).
+- In an earlier run the model read a German-format quantity `2.357` as 2.357 instead of 2357. The line rule caught it (quantity times price did not match the amount) and the invoice went to review instead of being stored wrong, which is exactly what the rules are for.
+
+A comparison with `gemini-3.5-flash` is not in yet: its free tier allows 20 requests a day and a full run needs about 45. Because the evaluation caches every successful answer, running `make eval model=gemini-3.5-flash` on three consecutive days completes it without repeating any request.
 
 Full reports with per-field accuracy and every mistake: [docs/evaluation](docs/evaluation).
 
@@ -81,7 +100,7 @@ From the command line:
 ```bash
 uv run invoice-agent extract data/samples      # process a file or a folder, print a table
 make samples                                   # regenerate the test set (byte-identical for a seed)
-make eval                                      # evaluate Flash-Lite and Flash, write reports
+make eval                                      # evaluate the model and write a report
 ```
 
 Evaluation caches model answers by file, model and prompt version, so changing the scoring never spends quota twice.
@@ -118,13 +137,15 @@ make db
 make check        # Ruff, Pyright in strict mode, pytest
 ```
 
-TEST_COUNT tests. Rules, parsing and scoring are tested as pure functions; the graph runs against a fake reader; repositories, the queue and the API run against a real Postgres database, each test inside a transaction that is rolled back. Concurrency is tested for real: two workers never claim one document, two simultaneous uploads of one file create one record. No test calls Gemini.
+192 tests. Rules, parsing and scoring are tested as pure functions; the graph runs against a fake reader; repositories, the queue and the API run against a real Postgres database, each test inside a transaction that is rolled back. Concurrency is tested for real: two workers never claim one document, two simultaneous uploads of one file create one record. No test calls Gemini.
 
 ## Limitations
 
 - No authentication yet; the API is meant to run locally until the dashboard arrives in phase 3.
 - English-language invoices in USD, EUR and GBP. Other currencies are reported as unreadable.
 - Discounts shown only in the totals are not modelled; such an invoice fails the total check and goes to review.
+- The tax check needs line rates. When the model misses them, a wrong tax total can pass (sample 033 in the evaluation). Checking against the single rate printed in the totals would close this gap.
+- Model answers are not fully deterministic even at temperature 0, so single runs vary by a field or two.
 - Files are stored on local disk behind a small interface, ready to be swapped for object storage.
 - The test set is generated. It covers layout, formats and scans well, but real supplier documents are messier; the evaluation command works on any folder of PDFs with ground truth files.
 

@@ -25,8 +25,7 @@ samples:
 	uv run invoice-factory --out data/samples
 
 eval:
-	uv run invoice-agent evaluate --model gemini-3.5-flash-lite
-	uv run invoice-agent evaluate --model gemini-3.5-flash
+	uv run invoice-agent evaluate --model $(or $(model),gemini-3.5-flash-lite)
 
 lint:
 	uv run ruff check .
