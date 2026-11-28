@@ -1,0 +1,40 @@
+{
+  "sample_id": "030",
+  "file": "030.pdf",
+  "category": "regular",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-6456",
+    "issue_date": "2026-11-07",
+    "due_date": "2026-11-21",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Powell-Jones",
+      "address": "Studio 8, Allan Roads, Jasonberg, M18 2PQ",
+      "tax_id": "GB 159 9346 65",
+      "email": "accounts@powelljones.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Presentation folders with pocket",
+        "quantity": "298",
+        "unit_price": "1.25",
+        "amount": "372.50",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "372.50",
+    "tax_total": "74.50",
+    "total": "447.00"
+  }
+}

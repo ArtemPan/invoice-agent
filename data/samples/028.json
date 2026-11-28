@@ -1,0 +1,47 @@
+{
+  "sample_id": "028",
+  "file": "028.pdf",
+  "category": "regular",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "9064/10/2026",
+    "issue_date": "2026-10-25",
+    "due_date": "2026-11-24",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Goodwin-Allen",
+      "address": "Flat 08d, Melanie Crest, Port Marieborough, KT6V 4DQ",
+      "tax_id": "GB 241 1642 66",
+      "email": "accounts@goodwinallen.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Event staff, per hour",
+        "quantity": "9",
+        "unit_price": "21.64",
+        "amount": "194.76",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Coffee and pastries, per person",
+        "quantity": "40",
+        "unit_price": "6.3",
+        "amount": "252.00",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "446.76",
+    "tax_total": "89.35",
+    "total": "536.11"
+  }
+}

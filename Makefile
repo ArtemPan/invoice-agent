@@ -1,4 +1,4 @@
-.PHONY: install db up down migrate revision run lint format typecheck test check
+.PHONY: install db up down migrate revision run samples lint format typecheck test check
 
 install:
 	uv sync
@@ -20,6 +20,9 @@ revision:
 
 run:
 	uv run uvicorn invoice_agent.api.app:create_app --factory --reload --port 8000
+
+samples:
+	uv run invoice-factory --out data/samples
 
 lint:
 	uv run ruff check .

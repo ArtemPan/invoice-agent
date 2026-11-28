@@ -1,0 +1,68 @@
+{
+  "sample_id": "009",
+  "file": "009.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "G03550",
+    "issue_date": "2026-11-19",
+    "due_date": null,
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Bolnbach",
+      "address": "Annamaria-Kitzmann-Allee 621, 81157 Perleberg",
+      "tax_id": "DE223468099",
+      "email": "accounts@bolnbach.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Business cards, matt laminated",
+        "quantity": "1628",
+        "unit_price": "0.08",
+        "amount": "130.24",
+        "tax_rate": "19"
+      },
+      {
+        "description": "A5 flyers, 350gsm, double sided",
+        "quantity": "4022",
+        "unit_price": "0.16",
+        "amount": "643.52",
+        "tax_rate": "19"
+      },
+      {
+        "description": "Vinyl window graphics, per m2",
+        "quantity": "11",
+        "unit_price": "30.3",
+        "amount": "333.30",
+        "tax_rate": "19"
+      },
+      {
+        "description": "A1 poster, satin",
+        "quantity": "12",
+        "unit_price": "12.48",
+        "amount": "149.76",
+        "tax_rate": "19"
+      },
+      {
+        "description": "Vinyl window graphics, per m2",
+        "quantity": "1",
+        "unit_price": "36.21",
+        "amount": "36.21",
+        "tax_rate": "19"
+      }
+    ],
+    "subtotal": "1293.03",
+    "tax_total": "245.68",
+    "total": "1538.71"
+  }
+}

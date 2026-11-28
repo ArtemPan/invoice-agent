@@ -1,0 +1,75 @@
+{
+  "sample_id": "011",
+  "file": "011.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "9514/10/2026",
+    "issue_date": "2026-10-22",
+    "due_date": "2026-11-05",
+    "currency": "EUR",
+    "purchase_order": "PO-88583",
+    "supplier": {
+      "name": "Mahe",
+      "address": "53, avenue de Cousin, 41162 Benard",
+      "tax_id": "FR58955700842",
+      "email": "accounts@mahe.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Pallet delivery, standard",
+        "quantity": "7",
+        "unit_price": "101.26",
+        "amount": "708.82",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Pallet delivery, standard",
+        "quantity": "4",
+        "unit_price": "110.07",
+        "amount": "440.28",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Customs documentation",
+        "quantity": "3",
+        "unit_price": "70.09",
+        "amount": "210.27",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Fuel surcharge",
+        "quantity": "1",
+        "unit_price": "19.57",
+        "amount": "19.57",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Pallet delivery, standard",
+        "quantity": "5",
+        "unit_price": "111.54",
+        "amount": "557.70",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Warehouse storage, per pallet per week",
+        "quantity": "37",
+        "unit_price": "8.33",
+        "amount": "308.21",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "2244.85",
+    "tax_total": "448.97",
+    "total": "2693.82"
+  }
+}

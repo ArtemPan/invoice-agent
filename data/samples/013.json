@@ -1,0 +1,61 @@
+{
+  "sample_id": "013",
+  "file": "013.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-9613",
+    "issue_date": "2026-10-09",
+    "due_date": "2026-11-23",
+    "currency": "EUR",
+    "purchase_order": "PO-33179",
+    "supplier": {
+      "name": "Trüb KG",
+      "address": "Aumannstraße 7444, 11261 Mettmann",
+      "tax_id": "DE166788557",
+      "email": "accounts@trubkg.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Cable management tray",
+        "quantity": "15",
+        "unit_price": "12.43",
+        "amount": "186.45",
+        "tax_rate": null
+      },
+      {
+        "description": "Filing cabinet, 3 drawers",
+        "quantity": "3",
+        "unit_price": "173.35",
+        "amount": "520.05",
+        "tax_rate": null
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "16",
+        "unit_price": "23.2",
+        "amount": "371.20",
+        "tax_rate": null
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "12",
+        "unit_price": "71.67",
+        "amount": "860.04",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "1937.74",
+    "tax_total": "368.17",
+    "total": "2305.91"
+  }
+}

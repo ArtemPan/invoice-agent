@@ -1,0 +1,54 @@
+{
+  "sample_id": "001",
+  "file": "001.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "H04730",
+    "issue_date": "2026-11-14",
+    "due_date": "2026-12-14",
+    "currency": "GBP",
+    "purchase_order": "PO-14411",
+    "supplier": {
+      "name": "Foster Ltd",
+      "address": "Studio 70S, Holt Parkways, Lake Glennfort, CV86 0XG",
+      "tax_id": "GB 539 4214 38",
+      "email": "accounts@fosterltd.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Whiteboard markers, pack of 12",
+        "quantity": "9",
+        "unit_price": "11.88",
+        "amount": "106.92",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "14",
+        "unit_price": "18.05",
+        "amount": "252.70",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "6",
+        "unit_price": "460.08",
+        "amount": "2760.48",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "3120.10",
+    "tax_total": "624.02",
+    "total": "3744.12"
+  }
+}

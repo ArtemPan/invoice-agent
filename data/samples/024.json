@@ -1,0 +1,243 @@
+{
+  "sample_id": "024",
+  "file": "024.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-3084",
+    "issue_date": "2026-11-06",
+    "due_date": "2026-12-06",
+    "currency": "USD",
+    "purchase_order": "PO-16088",
+    "supplier": {
+      "name": "Harris Group",
+      "address": "24143 Mccoy Row Apt. 864, Port Ronaldmouth, NV 74941",
+      "tax_id": "25-5645459",
+      "email": "accounts@harrisgroup.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Code review and QA",
+        "quantity": "3",
+        "unit_price": "86.83",
+        "amount": "260.49",
+        "tax_rate": null
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "80.4",
+        "amount": "160.80",
+        "tax_rate": null
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "496.75",
+        "amount": "496.75",
+        "tax_rate": null
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "682.75",
+        "amount": "682.75",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "136.82",
+        "amount": "136.82",
+        "tax_rate": null
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "8",
+        "unit_price": "74.63",
+        "amount": "597.04",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "156.1",
+        "amount": "156.10",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "51.86",
+        "amount": "51.86",
+        "tax_rate": null
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "4",
+        "unit_price": "65.24",
+        "amount": "260.96",
+        "tax_rate": null
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "565.69",
+        "amount": "565.69",
+        "tax_rate": null
+      },
+      {
+        "description": "Database migration",
+        "quantity": "11",
+        "unit_price": "111.11",
+        "amount": "1222.21",
+        "tax_rate": null
+      },
+      {
+        "description": "Backend development",
+        "quantity": "1.5",
+        "unit_price": "96.74",
+        "amount": "145.11",
+        "tax_rate": null
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "2.5",
+        "unit_price": "66.47",
+        "amount": "166.18",
+        "tax_rate": null
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "15.5",
+        "unit_price": "61.04",
+        "amount": "946.12",
+        "tax_rate": null
+      },
+      {
+        "description": "Backend development",
+        "quantity": "24.5",
+        "unit_price": "73.18",
+        "amount": "1792.91",
+        "tax_rate": null
+      },
+      {
+        "description": "Backend development",
+        "quantity": "18.5",
+        "unit_price": "89.75",
+        "amount": "1660.38",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "156.25",
+        "amount": "156.25",
+        "tax_rate": null
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "79.27",
+        "amount": "158.54",
+        "tax_rate": null
+      },
+      {
+        "description": "Backend development",
+        "quantity": "32",
+        "unit_price": "82.87",
+        "amount": "2651.84",
+        "tax_rate": null
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "471.05",
+        "amount": "471.05",
+        "tax_rate": null
+      },
+      {
+        "description": "Database migration",
+        "quantity": "5",
+        "unit_price": "109.53",
+        "amount": "547.65",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "235.3",
+        "amount": "235.30",
+        "tax_rate": null
+      },
+      {
+        "description": "Database migration",
+        "quantity": "11.5",
+        "unit_price": "99.75",
+        "amount": "1147.13",
+        "tax_rate": null
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "54.77",
+        "amount": "109.54",
+        "tax_rate": null
+      },
+      {
+        "description": "Frontend development",
+        "quantity": "11",
+        "unit_price": "83.17",
+        "amount": "914.87",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "180.83",
+        "amount": "180.83",
+        "tax_rate": null
+      },
+      {
+        "description": "Frontend development",
+        "quantity": "27",
+        "unit_price": "80.16",
+        "amount": "2164.32",
+        "tax_rate": null
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "220.63",
+        "amount": "220.63",
+        "tax_rate": null
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "73.09",
+        "amount": "146.18",
+        "tax_rate": null
+      },
+      {
+        "description": "Backend development",
+        "quantity": "27",
+        "unit_price": "72.6",
+        "amount": "1960.20",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "20366.50",
+    "tax_total": "1272.91",
+    "total": "21639.41"
+  }
+}

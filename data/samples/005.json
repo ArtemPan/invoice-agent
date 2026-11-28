@@ -1,0 +1,75 @@
+{
+  "sample_id": "005",
+  "file": "005.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2610-8250",
+    "issue_date": "2026-10-09",
+    "due_date": null,
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Atkinson, Wheeler and Ferguson",
+      "address": "Studio 75G, Smith Camp, Davidmouth, G6T 3GE",
+      "tax_id": "GB 126 2705 04",
+      "email": "accounts@atkinsonwheelerandfergus.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Frontend development",
+        "quantity": "11",
+        "unit_price": "63.61",
+        "amount": "699.71",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "611.37",
+        "amount": "611.37",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cloud hosting, monthly plan",
+        "quantity": "1",
+        "unit_price": "192.51",
+        "amount": "192.51",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Backend development",
+        "quantity": "19",
+        "unit_price": "98.68",
+        "amount": "1874.92",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Backend development",
+        "quantity": "13.5",
+        "unit_price": "95.18",
+        "amount": "1284.93",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "541.9",
+        "amount": "541.90",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "5205.34",
+    "tax_total": "1041.07",
+    "total": "6246.41"
+  }
+}

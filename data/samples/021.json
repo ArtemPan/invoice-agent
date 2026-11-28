@@ -1,0 +1,47 @@
+{
+  "sample_id": "021",
+  "file": "021.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "A09593",
+    "issue_date": "2026-11-14",
+    "due_date": null,
+    "currency": "USD",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Jones Inc",
+      "address": "5527 Julie Turnpike, Edwardsview, GU 51982",
+      "tax_id": "12-9896966",
+      "email": "accounts@jonesinc.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Vinyl window graphics, per m2",
+        "quantity": "11",
+        "unit_price": "40.55",
+        "amount": "446.05",
+        "tax_rate": null
+      },
+      {
+        "description": "Design proof and colour check",
+        "quantity": "2",
+        "unit_price": "44",
+        "amount": "88.00",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "534.05",
+    "tax_total": "47.40",
+    "total": "581.45"
+  }
+}

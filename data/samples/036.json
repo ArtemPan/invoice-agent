@@ -1,0 +1,61 @@
+{
+  "sample_id": "036",
+  "file": "036.pdf",
+  "category": "scanned",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2611-6827",
+    "issue_date": "2026-11-14",
+    "due_date": "2026-11-28",
+    "currency": "USD",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Cook-Macias",
+      "address": "7366 Snyder Mall, Kylefurt, NY 36497",
+      "tax_id": "41-2114624",
+      "email": "accounts@cookmacias.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "8",
+        "unit_price": "65.88",
+        "amount": "527.04",
+        "tax_rate": null
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "20",
+        "unit_price": "13.03",
+        "amount": "260.60",
+        "tax_rate": null
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "6",
+        "unit_price": "207.66",
+        "amount": "1245.96",
+        "tax_rate": null
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "3",
+        "unit_price": "43.02",
+        "amount": "129.06",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "2162.66",
+    "tax_total": "135.17",
+    "total": "2297.83"
+  }
+}

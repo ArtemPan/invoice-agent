@@ -1,0 +1,54 @@
+{
+  "sample_id": "037",
+  "file": "037.pdf",
+  "category": "scanned",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2610-5319",
+    "issue_date": "2026-10-22",
+    "due_date": "2026-11-05",
+    "currency": "EUR",
+    "purchase_order": "PO-99843",
+    "supplier": {
+      "name": "Stichting van Brunswijk",
+      "address": "Hiddesteeg 82, 1391 BV, Berkhout",
+      "tax_id": "NL642924051B01",
+      "email": "accounts@stichtingvanbrunswijk.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Backend development",
+        "quantity": "28.5",
+        "unit_price": "78.62",
+        "amount": "2240.67",
+        "tax_rate": "21"
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "80.75",
+        "amount": "161.50",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "14.5",
+        "unit_price": "61.66",
+        "amount": "894.07",
+        "tax_rate": "21"
+      }
+    ],
+    "subtotal": "3296.24",
+    "tax_total": "692.21",
+    "total": "3988.45"
+  }
+}

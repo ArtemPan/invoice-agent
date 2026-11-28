@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: Georgia, serif; color: #222; margin: 48px 56px; font-size: 12.5px; }
+  h1 { font-size: 28px; letter-spacing: 4px; font-weight: normal; color: #9c2f2f; }
+  .lines { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  .lines th { border-bottom: 2px solid #222; padding: 6px; text-align: right; }
+  .lines td { border-bottom: 1px solid #ccc; padding: 6px; text-align: right; }
+  .left { text-align: left !important; }
+</style></head><body>
+<h1>CREDIT NOTE</h1>
+<p><strong>{{ inv.supplier.name }}</strong><br>{{ inv.supplier.address }}<br>VAT No: {{ inv.supplier.tax_id }}</p>
+<p>Credit note no: CN-{{ inv.invoice_number }}<br>Date: {{ date(inv.issue_date) }}<br>Relates to invoice: {{ inv.invoice_number }}</p>
+<p>Credited to: {{ inv.customer.name }}, {{ inv.customer.address }}</p>
+{% include "_lines.html.j2" %}
+<p style="text-align:right">Credit before VAT: {{ money(inv.subtotal) }}<br>VAT credited: {{ money(inv.tax_total) }}<br><strong>Total credit: {{ money(inv.total) }}</strong></p>
+<p>This amount has been credited to your account and will be deducted from your next payment. No payment is required.</p>
+</body></html>

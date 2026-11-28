@@ -1,0 +1,257 @@
+{
+  "sample_id": "006",
+  "file": "006.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "F02980",
+    "issue_date": "2026-10-08",
+    "due_date": null,
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Winter, Owen and Parsons",
+      "address": "Flat 60t, Marian Estates, Coxfort, LU5 2HH",
+      "tax_id": "GB 751 6210 58",
+      "email": "accounts@winterowenandparsons.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "4",
+        "unit_price": "72.74",
+        "amount": "290.96",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "14",
+        "unit_price": "47.46",
+        "amount": "664.44",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "17",
+        "unit_price": "28.65",
+        "amount": "487.05",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Whiteboard markers, pack of 12",
+        "quantity": "7",
+        "unit_price": "11.9",
+        "amount": "83.30",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "4",
+        "unit_price": "253.81",
+        "amount": "1015.24",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Whiteboard markers, pack of 12",
+        "quantity": "21",
+        "unit_price": "10.74",
+        "amount": "225.54",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Filing cabinet, 3 drawers",
+        "quantity": "3",
+        "unit_price": "185.59",
+        "amount": "556.77",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Filing cabinet, 3 drawers",
+        "quantity": "4",
+        "unit_price": "134.26",
+        "amount": "537.04",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "3",
+        "unit_price": "32.5",
+        "amount": "97.50",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Filing cabinet, 3 drawers",
+        "quantity": "1",
+        "unit_price": "163.31",
+        "amount": "163.31",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "24",
+        "unit_price": "25.77",
+        "amount": "618.48",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "9",
+        "unit_price": "243.02",
+        "amount": "2187.18",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "23",
+        "unit_price": "28.54",
+        "amount": "656.42",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "3",
+        "unit_price": "11.93",
+        "amount": "35.79",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "7",
+        "unit_price": "272.56",
+        "amount": "1907.92",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "15",
+        "unit_price": "41.01",
+        "amount": "615.15",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "9",
+        "unit_price": "237.18",
+        "amount": "2134.62",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Filing cabinet, 3 drawers",
+        "quantity": "3",
+        "unit_price": "187.5",
+        "amount": "562.50",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "1",
+        "unit_price": "472.64",
+        "amount": "472.64",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "11",
+        "unit_price": "88.57",
+        "amount": "974.27",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "7",
+        "unit_price": "341.13",
+        "amount": "2387.91",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Ergonomic office chair",
+        "quantity": "3",
+        "unit_price": "275.21",
+        "amount": "825.63",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "20",
+        "unit_price": "16.88",
+        "amount": "337.60",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "4",
+        "unit_price": "26.32",
+        "amount": "105.28",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "14",
+        "unit_price": "14.15",
+        "amount": "198.10",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "3",
+        "unit_price": "80.48",
+        "amount": "241.44",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "5",
+        "unit_price": "12.38",
+        "amount": "61.90",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "14",
+        "unit_price": "33.07",
+        "amount": "462.98",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "4",
+        "unit_price": "80.23",
+        "amount": "320.92",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "31",
+        "unit_price": "25.46",
+        "amount": "789.26",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "3",
+        "unit_price": "429.87",
+        "amount": "1289.61",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "1",
+        "unit_price": "86.32",
+        "amount": "86.32",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "21393.07",
+    "tax_total": "4278.61",
+    "total": "25671.68"
+  }
+}

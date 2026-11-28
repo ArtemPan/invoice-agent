@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #26303d; margin: 48px; font-size: 12px; }
+  h1 { color: #6a4c93; margin: 0 0 4px; }
+  .lines { width: 100%; border-collapse: collapse; margin-top: 24px; }
+  .lines th { border-bottom: 2px solid #6a4c93; padding: 6px; text-align: right; }
+  .lines td { padding: 6px; text-align: right; border-bottom: 1px solid #ddd; }
+  .left { text-align: left !important; }
+  .note { margin-top: 24px; padding: 12px; background: #f3effa; }
+</style></head><body>
+<h1>QUOTATION</h1>
+<div>Quote reference Q-{{ inv.invoice_number }} · Prepared {{ date(inv.issue_date) }} · Valid for 30 days</div>
+<p><strong>{{ inv.supplier.name }}</strong><br>{{ inv.supplier.address }}</p>
+<p>Prepared for {{ inv.customer.name }}, {{ inv.customer.address }}</p>
+{% include "_lines.html.j2" %}
+<p style="text-align:right">Estimated total before tax: {{ money(inv.subtotal) }}<br><strong>Estimated total: {{ money(inv.total) }}</strong></p>
+<div class="note">This is a quotation, not a request for payment. To go ahead, reply to this quote and we will raise an invoice once the work is scheduled.</div>
+</body></html>

@@ -1,0 +1,82 @@
+{
+  "sample_id": "015",
+  "file": "015.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-1118",
+    "issue_date": "2026-10-15",
+    "due_date": "2026-11-14",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Fiebig KG",
+      "address": "Kuhlweg 29, 53187 Wittstock",
+      "tax_id": "DE870759756",
+      "email": "accounts@fiebigkg.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Roll-up banner 850 x 2000 mm",
+        "quantity": "2",
+        "unit_price": "92.39",
+        "amount": "184.78",
+        "tax_rate": null
+      },
+      {
+        "description": "Vinyl window graphics, per m2",
+        "quantity": "2",
+        "unit_price": "39.49",
+        "amount": "78.98",
+        "tax_rate": null
+      },
+      {
+        "description": "Business cards, matt laminated",
+        "quantity": "996",
+        "unit_price": "0.08",
+        "amount": "79.68",
+        "tax_rate": null
+      },
+      {
+        "description": "A1 poster, satin",
+        "quantity": "43",
+        "unit_price": "10.98",
+        "amount": "472.14",
+        "tax_rate": null
+      },
+      {
+        "description": "Roll-up banner 850 x 2000 mm",
+        "quantity": "3",
+        "unit_price": "95.67",
+        "amount": "287.01",
+        "tax_rate": null
+      },
+      {
+        "description": "A5 flyers, 350gsm, double sided",
+        "quantity": "2357",
+        "unit_price": "0.14",
+        "amount": "329.98",
+        "tax_rate": null
+      },
+      {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "32.12",
+        "amount": "32.12",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "1464.69",
+    "tax_total": "278.29",
+    "total": "1742.98"
+  }
+}

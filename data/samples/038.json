@@ -1,0 +1,10 @@
+{
+  "sample_id": "038",
+  "file": "038.pdf",
+  "category": "non_invoice",
+  "template": "quote",
+  "expected_kind": "other",
+  "expected_status": "rejected",
+  "expected_issue_codes": [],
+  "invoice": null
+}

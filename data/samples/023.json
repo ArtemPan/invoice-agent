@@ -1,0 +1,61 @@
+{
+  "sample_id": "023",
+  "file": "023.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "3079/10/2026",
+    "issue_date": "2026-10-23",
+    "due_date": "2026-12-07",
+    "currency": "USD",
+    "purchase_order": "PO-34036",
+    "supplier": {
+      "name": "Green-Sanchez",
+      "address": "9097 Erin Cove, North James, NY 61162",
+      "tax_id": "63-5320214",
+      "email": "accounts@greensanchez.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Warehouse storage, per pallet per week",
+        "quantity": "26",
+        "unit_price": "6.46",
+        "amount": "167.96",
+        "tax_rate": null
+      },
+      {
+        "description": "Warehouse storage, per pallet per week",
+        "quantity": "22",
+        "unit_price": "8.68",
+        "amount": "190.96",
+        "tax_rate": null
+      },
+      {
+        "description": "Pallet delivery, standard",
+        "quantity": "3",
+        "unit_price": "88.63",
+        "amount": "265.89",
+        "tax_rate": null
+      },
+      {
+        "description": "Packing materials",
+        "quantity": "2",
+        "unit_price": "71.04",
+        "amount": "142.08",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "766.89",
+    "tax_total": "68.06",
+    "total": "834.95"
+  }
+}

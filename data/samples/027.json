@@ -1,0 +1,68 @@
+{
+  "sample_id": "027",
+  "file": "027.pdf",
+  "category": "regular",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-4126",
+    "issue_date": "2026-11-12",
+    "due_date": "2026-12-12",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Parkinson PLC",
+      "address": "9 Oliver Extension, Mistryside, GL8N 7TG",
+      "tax_id": "GB 327 1871 51",
+      "email": "accounts@parkinsonplc.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Packing materials",
+        "quantity": "3",
+        "unit_price": "85.73",
+        "amount": "257.19",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Same-day courier",
+        "quantity": "8",
+        "unit_price": "25.62",
+        "amount": "204.96",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Packing materials",
+        "quantity": "2",
+        "unit_price": "63.27",
+        "amount": "126.54",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Fuel surcharge",
+        "quantity": "1",
+        "unit_price": "14.06",
+        "amount": "14.06",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "41.73",
+        "amount": "41.73",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "644.48",
+    "tax_total": "128.90",
+    "total": "773.38"
+  }
+}

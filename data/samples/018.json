@@ -1,0 +1,40 @@
+{
+  "sample_id": "018",
+  "file": "018.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "9190/11/2026",
+    "issue_date": "2026-11-13",
+    "due_date": "2026-12-28",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Lachmann Hövel KG",
+      "address": "Lehmannplatz 24/53, 14867 Coburg",
+      "tax_id": "DE593209351",
+      "email": "accounts@lachmannhovelkg.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "5",
+        "unit_price": "470.32",
+        "amount": "2351.60",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "2351.60",
+    "tax_total": "446.80",
+    "total": "2798.40"
+  }
+}

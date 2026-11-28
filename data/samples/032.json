@@ -1,0 +1,56 @@
+{
+  "sample_id": "032",
+  "file": "032.pdf",
+  "category": "broken",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "needs_review",
+  "expected_issue_codes": [
+    "subtotal_mismatch"
+  ],
+  "invoice": {
+    "invoice_number": "4774/10/2026",
+    "issue_date": "2026-10-06",
+    "due_date": "2026-10-20",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Roche",
+      "address": "38, boulevard Frédérique Mahe, 42824 Saint Marthe",
+      "tax_id": "FR16944433728",
+      "email": "accounts@roche.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "687.76",
+        "amount": "687.76",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "11.5",
+        "unit_price": "68.85",
+        "amount": "791.78",
+        "tax_rate": "20"
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "55.58",
+        "amount": "111.16",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "1690.70",
+    "tax_total": "318.14",
+    "total": "2008.84"
+  }
+}

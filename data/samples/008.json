@@ -1,0 +1,61 @@
+{
+  "sample_id": "008",
+  "file": "008.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "1902/10/2026",
+    "issue_date": "2026-10-14",
+    "due_date": null,
+    "currency": "EUR",
+    "purchase_order": "PO-21838",
+    "supplier": {
+      "name": "Nuon",
+      "address": "Yfkebaan 7, 8006BC, Nij Altoenae",
+      "tax_id": "NL880087680B01",
+      "email": "accounts@nuon.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "8",
+        "unit_price": "28.23",
+        "amount": "225.84",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "2",
+        "unit_price": "12.19",
+        "amount": "24.38",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "2",
+        "unit_price": "474.11",
+        "amount": "948.22",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "16.13",
+        "amount": "16.13",
+        "tax_rate": "21"
+      }
+    ],
+    "subtotal": "1214.57",
+    "tax_total": "255.06",
+    "total": "1469.63"
+  }
+}

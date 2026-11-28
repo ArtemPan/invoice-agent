@@ -1,0 +1,68 @@
+{
+  "sample_id": "019",
+  "file": "019.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-9185",
+    "issue_date": "2026-11-09",
+    "due_date": "2026-12-09",
+    "currency": "USD",
+    "purchase_order": "PO-83909",
+    "supplier": {
+      "name": "Wood Group",
+      "address": "536 Diana Summit, South Amber, KY 05132",
+      "tax_id": "47-8080160",
+      "email": "accounts@woodgroup.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Backend development",
+        "quantity": "13.5",
+        "unit_price": "102.51",
+        "amount": "1383.89",
+        "tax_rate": null
+      },
+      {
+        "description": "Frontend development",
+        "quantity": "31.5",
+        "unit_price": "74.42",
+        "amount": "2344.23",
+        "tax_rate": null
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "10.5",
+        "unit_price": "61.1",
+        "amount": "641.55",
+        "tax_rate": null
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "3.5",
+        "unit_price": "55.55",
+        "amount": "194.43",
+        "tax_rate": null
+      },
+      {
+        "description": "Database migration",
+        "quantity": "17.5",
+        "unit_price": "76.89",
+        "amount": "1345.58",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "5909.68",
+    "tax_total": "524.48",
+    "total": "6434.16"
+  }
+}

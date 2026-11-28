@@ -1,0 +1,75 @@
+{
+  "sample_id": "022",
+  "file": "022.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-6268",
+    "issue_date": "2026-10-24",
+    "due_date": null,
+    "currency": "USD",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Robinson-Ortiz",
+      "address": "058 Judith Alley, New Joshualand, ME 35845",
+      "tax_id": "93-6870340",
+      "email": "accounts@robinsonortiz.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Lunch buffet, per person",
+        "quantity": "35",
+        "unit_price": "22.44",
+        "amount": "785.40",
+        "tax_rate": null
+      },
+      {
+        "description": "Equipment hire",
+        "quantity": "1",
+        "unit_price": "124.88",
+        "amount": "124.88",
+        "tax_rate": null
+      },
+      {
+        "description": "Event staff, per hour",
+        "quantity": "20",
+        "unit_price": "21.58",
+        "amount": "431.60",
+        "tax_rate": null
+      },
+      {
+        "description": "Still and sparkling water, case",
+        "quantity": "4",
+        "unit_price": "16.59",
+        "amount": "66.36",
+        "tax_rate": null
+      },
+      {
+        "description": "Coffee and pastries, per person",
+        "quantity": "55",
+        "unit_price": "7.83",
+        "amount": "430.65",
+        "tax_rate": null
+      },
+      {
+        "description": "Still and sparkling water, case",
+        "quantity": "9",
+        "unit_price": "12.75",
+        "amount": "114.75",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "1953.64",
+    "tax_total": "136.75",
+    "total": "2090.39"
+  }
+}

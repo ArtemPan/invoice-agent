@@ -1,0 +1,75 @@
+{
+  "sample_id": "029",
+  "file": "029.pdf",
+  "category": "regular",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "C00352",
+    "issue_date": "2026-11-01",
+    "due_date": null,
+    "currency": "GBP",
+    "purchase_order": "PO-99734",
+    "supplier": {
+      "name": "Lambert Inc",
+      "address": "Studio 08e, Patel Trafficway, Catherineport, G7 1AB",
+      "tax_id": "GB 286 7410 01",
+      "email": "accounts@lambertinc.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "21",
+        "unit_price": "25.64",
+        "amount": "538.44",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "38",
+        "unit_price": "24.57",
+        "amount": "933.66",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Desk lamp, LED",
+        "quantity": "9",
+        "unit_price": "31.14",
+        "amount": "280.26",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "1",
+        "unit_price": "94.88",
+        "amount": "94.88",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "2",
+        "unit_price": "510.75",
+        "amount": "1021.50",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Whiteboard markers, pack of 12",
+        "quantity": "21",
+        "unit_price": "13.88",
+        "amount": "291.48",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "3160.22",
+    "tax_total": "632.04",
+    "total": "3792.26"
+  }
+}

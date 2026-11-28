@@ -1,0 +1,47 @@
+{
+  "sample_id": "004",
+  "file": "004.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2611-6904",
+    "issue_date": "2026-11-05",
+    "due_date": "2026-11-19",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Taylor, Treacy and O'Hara",
+      "address": "76 MacGinley Street R00 6Y8T Amy Ville",
+      "tax_id": "IE2724898W",
+      "email": "accounts@taylortreacyandohara.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Packing materials",
+        "quantity": "1",
+        "unit_price": "53.35",
+        "amount": "53.35",
+        "tax_rate": "23"
+      },
+      {
+        "description": "Pallet delivery, standard",
+        "quantity": "5",
+        "unit_price": "87.14",
+        "amount": "435.70",
+        "tax_rate": "23"
+      }
+    ],
+    "subtotal": "489.05",
+    "tax_total": "112.48",
+    "total": "601.53"
+  }
+}

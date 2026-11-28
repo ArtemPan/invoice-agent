@@ -1,0 +1,56 @@
+{
+  "sample_id": "034",
+  "file": "034.pdf",
+  "category": "broken",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "needs_review",
+  "expected_issue_codes": [
+    "total_mismatch"
+  ],
+  "invoice": {
+    "invoice_number": "2611-1112",
+    "issue_date": "2026-11-13",
+    "due_date": "2026-11-27",
+    "currency": "USD",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Lowe and Sons",
+      "address": "89214 Jonathan Camp, Riverabury, AR 69515",
+      "tax_id": "98-1131166",
+      "email": "accounts@loweandsons.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Packing materials",
+        "quantity": "3",
+        "unit_price": "77.97",
+        "amount": "233.91",
+        "tax_rate": null
+      },
+      {
+        "description": "Warehouse storage, per pallet per week",
+        "quantity": "26",
+        "unit_price": "7.7",
+        "amount": "200.20",
+        "tax_rate": null
+      },
+      {
+        "description": "Fuel surcharge",
+        "quantity": "1",
+        "unit_price": "34.04",
+        "amount": "34.04",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "468.15",
+    "tax_total": "29.26",
+    "total": "517.41"
+  }
+}

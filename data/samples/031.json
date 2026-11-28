@@ -1,0 +1,63 @@
+{
+  "sample_id": "031",
+  "file": "031.pdf",
+  "category": "broken",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "needs_review",
+  "expected_issue_codes": [
+    "line_amount_mismatch"
+  ],
+  "invoice": {
+    "invoice_number": "5501/11/2026",
+    "issue_date": "2026-11-07",
+    "due_date": "2026-12-22",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Barry, Edwards and Mills",
+      "address": "Studio 09, Michael Burgs, Danielsmouth, AL38 3PW",
+      "tax_id": "GB 629 3427 38",
+      "email": "accounts@barryedwardsandmills.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Whiteboard markers, pack of 12",
+        "quantity": "27",
+        "unit_price": "8.46",
+        "amount": "238.42",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "20",
+        "unit_price": "16.62",
+        "amount": "332.40",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "1",
+        "unit_price": "22.11",
+        "amount": "22.11",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Filing cabinet, 3 drawers",
+        "quantity": "2",
+        "unit_price": "151.77",
+        "amount": "303.54",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "896.47",
+    "tax_total": "179.29",
+    "total": "1075.76"
+  }
+}

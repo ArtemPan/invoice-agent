@@ -1,0 +1,54 @@
+{
+  "sample_id": "035",
+  "file": "035.pdf",
+  "category": "scanned",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-1360",
+    "issue_date": "2026-10-08",
+    "due_date": "2026-10-22",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Davies and Sons",
+      "address": "2 Mistry Inlet, Leestown, L0 5HG",
+      "tax_id": "GB 200 9535 31",
+      "email": "accounts@daviesandsons.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Event staff, per hour",
+        "quantity": "20",
+        "unit_price": "26.19",
+        "amount": "523.80",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Fruit platter",
+        "quantity": "6",
+        "unit_price": "32.22",
+        "amount": "193.32",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Coffee and pastries, per person",
+        "quantity": "1",
+        "unit_price": "7.75",
+        "amount": "7.75",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "724.87",
+    "tax_total": "144.97",
+    "total": "869.84"
+  }
+}

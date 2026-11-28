@@ -1,0 +1,61 @@
+{
+  "sample_id": "007",
+  "file": "007.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "H08911",
+    "issue_date": "2026-11-10",
+    "due_date": "2026-12-25",
+    "currency": "EUR",
+    "purchase_order": "PO-19678",
+    "supplier": {
+      "name": "Gautier Nicolas et Fils",
+      "address": "56, chemin Colette Grenier, 73908 Joubert",
+      "tax_id": "FR50591440063",
+      "email": "accounts@gautiernicolasetfils.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "886.77",
+        "amount": "886.77",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "705.58",
+        "amount": "705.58",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Database migration",
+        "quantity": "23",
+        "unit_price": "112.54",
+        "amount": "2588.42",
+        "tax_rate": "20"
+      },
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "2",
+        "unit_price": "49.93",
+        "amount": "99.86",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "4280.63",
+    "tax_total": "856.12",
+    "total": "5136.75"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "sample_id": "039",
+  "file": "039.pdf",
+  "category": "non_invoice",
+  "template": "credit_note",
+  "expected_kind": "credit_note",
+  "expected_status": "rejected",
+  "expected_issue_codes": [],
+  "invoice": null
+}

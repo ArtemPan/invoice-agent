@@ -1,0 +1,10 @@
+{
+  "sample_id": "040",
+  "file": "040.pdf",
+  "category": "non_invoice",
+  "template": "newsletter",
+  "expected_kind": "other",
+  "expected_status": "rejected",
+  "expected_issue_codes": [],
+  "invoice": null
+}

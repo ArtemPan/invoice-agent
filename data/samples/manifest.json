@@ -1,0 +1,202 @@
+[
+  {
+    "sample_id": "001",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "002",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "003",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "004",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "005",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "006",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "007",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "008",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "009",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "010",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "011",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "012",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "013",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "014",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "015",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "016",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "017",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "018",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "019",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "020",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "021",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "022",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "023",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "024",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "025",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "026",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "027",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "028",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "029",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "030",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "031",
+    "category": "broken",
+    "template": "classic"
+  },
+  {
+    "sample_id": "032",
+    "category": "broken",
+    "template": "modern"
+  },
+  {
+    "sample_id": "033",
+    "category": "broken",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "034",
+    "category": "broken",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "035",
+    "category": "scanned",
+    "template": "classic"
+  },
+  {
+    "sample_id": "036",
+    "category": "scanned",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "037",
+    "category": "scanned",
+    "template": "modern"
+  },
+  {
+    "sample_id": "038",
+    "category": "non_invoice",
+    "template": "quote"
+  },
+  {
+    "sample_id": "039",
+    "category": "non_invoice",
+    "template": "credit_note"
+  },
+  {
+    "sample_id": "040",
+    "category": "non_invoice",
+    "template": "newsletter"
+  }
+]

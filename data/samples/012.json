@@ -1,0 +1,40 @@
+{
+  "sample_id": "012",
+  "file": "012.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2610-1304",
+    "issue_date": "2026-10-06",
+    "due_date": "2026-10-20",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Speer",
+      "address": "Loosgasse 85, 38655 Rostock",
+      "tax_id": "DE301250610",
+      "email": "accounts@speer.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "SSL certificate renewal",
+        "quantity": "1",
+        "unit_price": "85.17",
+        "amount": "85.17",
+        "tax_rate": "19"
+      }
+    ],
+    "subtotal": "85.17",
+    "tax_total": "16.18",
+    "total": "101.35"
+  }
+}

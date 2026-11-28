@@ -1,0 +1,47 @@
+{
+  "sample_id": "016",
+  "file": "016.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2611-288",
+    "issue_date": "2026-11-02",
+    "due_date": "2026-12-17",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Trommler",
+      "address": "Patrik-Drub-Allee 20, 22901 Schrobenhausen",
+      "tax_id": "DE461923318",
+      "email": "accounts@trommler.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Customs documentation",
+        "quantity": "3",
+        "unit_price": "60.97",
+        "amount": "182.91",
+        "tax_rate": null
+      },
+      {
+        "description": "Pallet delivery, standard",
+        "quantity": "1",
+        "unit_price": "105.22",
+        "amount": "105.22",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "288.13",
+    "tax_total": "54.74",
+    "total": "342.87"
+  }
+}

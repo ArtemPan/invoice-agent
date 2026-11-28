@@ -1,0 +1,61 @@
+{
+  "sample_id": "002",
+  "file": "002.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "5329/11/2026",
+    "issue_date": "2026-11-19",
+    "due_date": "2026-12-03",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Knight-Randall",
+      "address": "38 Moran Plains, Kellyberg, TA2B 2ZH",
+      "tax_id": "GB 434 2363 33",
+      "email": "accounts@knightrandall.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "A1 poster, satin",
+        "quantity": "22",
+        "unit_price": "14.31",
+        "amount": "314.82",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A1 poster, satin",
+        "quantity": "32",
+        "unit_price": "11.83",
+        "amount": "378.56",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A5 flyers, 350gsm, double sided",
+        "quantity": "4267",
+        "unit_price": "0.13",
+        "amount": "554.71",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Business cards, matt laminated",
+        "quantity": "1878",
+        "unit_price": "0.09",
+        "amount": "169.02",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "1417.11",
+    "tax_total": "283.42",
+    "total": "1700.53"
+  }
+}

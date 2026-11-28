@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: Arial, sans-serif; color: #333; margin: 48px; font-size: 13px; line-height: 1.6; }
+  h1 { color: #0a7d8c; }
+  .offer { border: 2px solid #0a7d8c; padding: 16px; margin: 24px 0; }
+</style></head><body>
+<h1>{{ inv.supplier.name }} · Winter update</h1>
+<p>Dear {{ inv.customer.name }} team,</p>
+<p>{{ paragraphs[0] }}</p>
+<div class="offer"><strong>Winter offer:</strong> order before {{ date(inv.due_date or inv.issue_date) }} and save 10% on {{ inv.line_items[0].description | lower }}. Prices from {{ money(inv.line_items[0].unit_price) }}.</div>
+<p>{{ paragraphs[1] }}</p>
+<p>{{ paragraphs[2] }}</p>
+<p>Kind regards,<br>The team at {{ inv.supplier.name }}<br>{{ inv.supplier.email }}</p>
+</body></html>

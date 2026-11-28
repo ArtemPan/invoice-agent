@@ -1,0 +1,68 @@
+{
+  "sample_id": "026",
+  "file": "026.pdf",
+  "category": "regular",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2611-5154",
+    "issue_date": "2026-11-04",
+    "due_date": "2026-12-19",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Moran Group",
+      "address": "314 Heath Ports, Lake Marilyn, G52 1BP",
+      "tax_id": "GB 627 1608 57",
+      "email": "accounts@morangroup.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Frontend development",
+        "quantity": "16",
+        "unit_price": "82.26",
+        "amount": "1316.16",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Database migration",
+        "quantity": "6.5",
+        "unit_price": "118.6",
+        "amount": "770.90",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Database migration",
+        "quantity": "10",
+        "unit_price": "80.4",
+        "amount": "804.00",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Database migration",
+        "quantity": "3",
+        "unit_price": "106",
+        "amount": "318.00",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "5",
+        "unit_price": "60.52",
+        "amount": "302.60",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "3511.66",
+    "tax_total": "702.33",
+    "total": "4213.99"
+  }
+}

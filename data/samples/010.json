@@ -1,0 +1,47 @@
+{
+  "sample_id": "010",
+  "file": "010.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "H09268",
+    "issue_date": "2026-10-26",
+    "due_date": "2026-11-09",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Breman Installatiegroep",
+      "address": "Robinbaan 411, 4042 PU, Steenwijkerwold",
+      "tax_id": "NL866802158B01",
+      "email": "accounts@bremaninstallatiegroep.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Still and sparkling water, case",
+        "quantity": "5",
+        "unit_price": "12.81",
+        "amount": "64.05",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Fruit platter",
+        "quantity": "1",
+        "unit_price": "37.25",
+        "amount": "37.25",
+        "tax_rate": "21"
+      }
+    ],
+    "subtotal": "101.30",
+    "tax_total": "21.27",
+    "total": "122.57"
+  }
+}

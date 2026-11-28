@@ -1,0 +1,68 @@
+{
+  "sample_id": "017",
+  "file": "017.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2610-1544",
+    "issue_date": "2026-10-13",
+    "due_date": "2026-10-27",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Harloff Holzapfel AG & Co. OHG",
+      "address": "Dobesgasse 9, 62920 Melle",
+      "tax_id": "DE922513300",
+      "email": "accounts@harloffholzapfelagcoohg.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Fruit platter",
+        "quantity": "6",
+        "unit_price": "30.19",
+        "amount": "181.14",
+        "tax_rate": null
+      },
+      {
+        "description": "Coffee and pastries, per person",
+        "quantity": "41",
+        "unit_price": "8.96",
+        "amount": "367.36",
+        "tax_rate": null
+      },
+      {
+        "description": "Lunch buffet, per person",
+        "quantity": "32",
+        "unit_price": "22.78",
+        "amount": "728.96",
+        "tax_rate": null
+      },
+      {
+        "description": "Lunch buffet, per person",
+        "quantity": "20",
+        "unit_price": "22.35",
+        "amount": "447.00",
+        "tax_rate": null
+      },
+      {
+        "description": "Fruit platter",
+        "quantity": "6",
+        "unit_price": "35.81",
+        "amount": "214.86",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "1939.32",
+    "tax_total": "368.47",
+    "total": "2307.79"
+  }
+}

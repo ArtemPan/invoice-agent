@@ -1,0 +1,63 @@
+{
+  "sample_id": "033",
+  "file": "033.pdf",
+  "category": "broken",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "needs_review",
+  "expected_issue_codes": [
+    "tax_mismatch"
+  ],
+  "invoice": {
+    "invoice_number": "2611-9902",
+    "issue_date": "2026-11-02",
+    "due_date": "2026-11-16",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Allen, Pearson and Jackson",
+      "address": "09 Cooke Coves, East Stanleymouth, M0 7AT",
+      "tax_id": "GB 347 9852 05",
+      "email": "accounts@allenpearsonandjackson.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Design proof and colour check",
+        "quantity": "2",
+        "unit_price": "37.67",
+        "amount": "75.34",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Business cards, matt laminated",
+        "quantity": "1799",
+        "unit_price": "0.05",
+        "amount": "89.95",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A5 flyers, 350gsm, double sided",
+        "quantity": "4965",
+        "unit_price": "0.09",
+        "amount": "446.85",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Vinyl window graphics, per m2",
+        "quantity": "6",
+        "unit_price": "41.5",
+        "amount": "249.00",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "861.14",
+    "tax_total": "177.23",
+    "total": "1038.37"
+  }
+}

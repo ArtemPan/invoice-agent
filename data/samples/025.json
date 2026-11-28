@@ -1,0 +1,54 @@
+{
+  "sample_id": "025",
+  "file": "025.pdf",
+  "category": "regular",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-1679",
+    "issue_date": "2026-11-10",
+    "due_date": "2026-12-25",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Clark, Newman and Johnson",
+      "address": "256 Clarke Mills, Forsterhaven, GL89 0AQ",
+      "tax_id": "GB 866 7243 27",
+      "email": "accounts@clarknewmanandjohnson.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Design proof and colour check",
+        "quantity": "2",
+        "unit_price": "49.37",
+        "amount": "98.74",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A1 poster, satin",
+        "quantity": "13",
+        "unit_price": "13.14",
+        "amount": "170.82",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A5 flyers, 350gsm, double sided",
+        "quantity": "372",
+        "unit_price": "0.16",
+        "amount": "59.52",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "329.08",
+    "tax_total": "65.81",
+    "total": "394.89"
+  }
+}

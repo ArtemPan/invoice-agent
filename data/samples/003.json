@@ -1,0 +1,75 @@
+{
+  "sample_id": "003",
+  "file": "003.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "2611-633",
+    "issue_date": "2026-11-02",
+    "due_date": "2026-12-17",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "McQuillen and Sons",
+      "address": "63 Wright Street D89VV8P Rory Ville",
+      "tax_id": "IE4666912W",
+      "email": "accounts@mcquillenandsons.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Event staff, per hour",
+        "quantity": "2.5",
+        "unit_price": "21.06",
+        "amount": "52.65",
+        "tax_rate": "23"
+      },
+      {
+        "description": "Still and sparkling water, case",
+        "quantity": "9",
+        "unit_price": "12.34",
+        "amount": "111.06",
+        "tax_rate": "23"
+      },
+      {
+        "description": "Lunch buffet, per person",
+        "quantity": "8",
+        "unit_price": "22.04",
+        "amount": "176.32",
+        "tax_rate": "23"
+      },
+      {
+        "description": "Fruit platter",
+        "quantity": "4",
+        "unit_price": "41.17",
+        "amount": "164.68",
+        "tax_rate": "23"
+      },
+      {
+        "description": "Equipment hire",
+        "quantity": "1",
+        "unit_price": "99",
+        "amount": "99.00",
+        "tax_rate": "23"
+      },
+      {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "9.64",
+        "amount": "9.64",
+        "tax_rate": "23"
+      }
+    ],
+    "subtotal": "613.35",
+    "tax_total": "141.07",
+    "total": "754.42"
+  }
+}

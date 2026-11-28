@@ -1,0 +1,54 @@
+{
+  "sample_id": "014",
+  "file": "014.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-3475",
+    "issue_date": "2026-10-29",
+    "due_date": "2026-11-28",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Kabus",
+      "address": "Bolanderring 33/60, 55549 Herzberg",
+      "tax_id": "DE285992765",
+      "email": "accounts@kabus.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Frontend development",
+        "quantity": "21",
+        "unit_price": "79.23",
+        "amount": "1663.83",
+        "tax_rate": null
+      },
+      {
+        "description": "Support retainer, monthly",
+        "quantity": "1",
+        "unit_price": "690.39",
+        "amount": "690.39",
+        "tax_rate": null
+      },
+      {
+        "description": "Backend development",
+        "quantity": "29",
+        "unit_price": "75.88",
+        "amount": "2200.52",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "4554.74",
+    "tax_total": "865.40",
+    "total": "5420.14"
+  }
+}

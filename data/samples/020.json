@@ -1,0 +1,61 @@
+{
+  "sample_id": "020",
+  "file": "020.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "1995/11/2026",
+    "issue_date": "2026-11-01",
+    "due_date": null,
+    "currency": "USD",
+    "purchase_order": "PO-81226",
+    "supplier": {
+      "name": "Patterson, Mata and Flores",
+      "address": "684 Bradley Terrace, West Natashamouth, DC 06299",
+      "tax_id": "31-1064701",
+      "email": "accounts@pattersonmataandflores.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Cable management tray",
+        "quantity": "4",
+        "unit_price": "16.85",
+        "amount": "67.40",
+        "tax_rate": null
+      },
+      {
+        "description": "Cable management tray",
+        "quantity": "3",
+        "unit_price": "18.71",
+        "amount": "56.13",
+        "tax_rate": null
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "24",
+        "unit_price": "29.72",
+        "amount": "713.28",
+        "tax_rate": null
+      },
+      {
+        "description": "Delivery",
+        "quantity": "1",
+        "unit_price": "10.78",
+        "amount": "10.78",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "847.59",
+    "tax_total": "33.90",
+    "total": "881.49"
+  }
+}
