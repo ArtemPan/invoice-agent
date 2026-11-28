@@ -3,6 +3,7 @@ services:
     name: invoice-agent-api
     runtime: docker
     plan: free
+    region: frankfurt
     dockerfilePath: apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /health

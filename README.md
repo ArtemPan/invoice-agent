@@ -114,7 +114,7 @@ Evaluation caches model answers by file, model and prompt version, so changing t
 
 Everything runs on free tiers ([decision 7](docs/decisions/0007-free-hosting-and-files-in-postgres.md)):
 
-1. **Neon:** create a project and copy the direct (not pooled) connection string. The API converts the `postgresql://...?sslmode=require` form for asyncpg itself.
+1. **Neon:** create a project in AWS Frankfurt (the API runs there too) and copy the direct (not pooled) connection string. The API converts the `postgresql://...?sslmode=require` form for asyncpg itself.
 2. **Render:** create a Blueprint from this repository. `render.yaml` describes the service; fill in `DATABASE_URL`, `GEMINI_API_KEY` and `ALLOWED_ORIGINS` (a JSON list with the web app's address, for example `["https://invoice-agent.vercel.app"]`). Migrations run when the container starts.
 3. **Showcase:** run `DATABASE_URL=<neon url> make showcase` once from your machine.
 4. **Vercel:** import the repository with `apps/web` as the root directory and set `API_URL` to the Render address.
