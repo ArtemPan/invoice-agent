@@ -1,10 +1,13 @@
-.PHONY: install up down migrate revision run lint format typecheck test check
+.PHONY: install db up down migrate revision run lint format typecheck test check
 
 install:
 	uv sync
 
-up:
+db:
 	docker compose up -d --wait db
+
+up:
+	docker compose up -d --build --wait
 
 down:
 	docker compose down

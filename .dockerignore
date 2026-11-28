@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.notes
+storage
+data
+docs
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+apps/api/tests
