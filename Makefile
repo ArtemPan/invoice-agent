@@ -1,4 +1,4 @@
-.PHONY: install up down migrate revision lint format typecheck test check
+.PHONY: install up down migrate revision run lint format typecheck test check
 
 install:
 	uv sync
@@ -14,6 +14,9 @@ migrate:
 
 revision:
 	cd apps/api && uv run alembic revision --autogenerate -m "$(m)"
+
+run:
+	uv run uvicorn invoice_agent.api.app:create_app --factory --reload --port 8000
 
 lint:
 	uv run ruff check .

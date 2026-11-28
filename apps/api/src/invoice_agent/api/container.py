@@ -1,0 +1,13 @@
+from dataclasses import dataclass
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from invoice_agent.config import Settings
+from invoice_agent.storage.files import FileStore
+
+
+@dataclass(frozen=True)
+class Container:
+    settings: Settings
+    sessions: async_sessionmaker[AsyncSession]
+    files: FileStore
