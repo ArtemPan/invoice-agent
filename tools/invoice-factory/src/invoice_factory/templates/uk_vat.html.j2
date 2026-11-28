@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: Verdana, Geneva, sans-serif; color: #2b2b2b; margin: 40px 48px; font-size: 11px; }
+  .title { display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #2e7d5b; padding-bottom: 12px; }
+  .title h1 { margin: 0; color: #2e7d5b; font-size: 20px; }
+  .boxes { display: flex; gap: 16px; margin: 20px 0; }
+  .box { flex: 1; border: 1px solid #c9d8cf; padding: 10px; }
+  .box b { display: block; color: #2e7d5b; margin-bottom: 4px; }
+  .lines { width: 100%; border-collapse: collapse; }
+  .lines th, .lines td { border: 1px solid #c9d8cf; padding: 6px; text-align: right; }
+  .lines th { background: #eaf3ee; }
+  .left { text-align: left !important; }
+  .summary { width: 320px; margin: 16px 0 0 auto; border-collapse: collapse; }
+  .summary td { border: 1px solid #c9d8cf; padding: 6px; text-align: right; }
+  .summary .grand td { background: #2e7d5b; color: #fff; font-weight: bold; }
+</style></head><body>
+<div class="title"><h1>VAT INVOICE</h1><div>All amounts in {{ inv.currency }}</div></div>
+<div class="boxes">
+  <div class="box"><b>Supplier</b>{{ inv.supplier.name }}<br>{{ inv.supplier.address }}<br>VAT registration: {{ inv.supplier.tax_id }}</div>
+  <div class="box"><b>Customer</b>{{ inv.customer.name }}<br>{{ inv.customer.address }}</div>
+  <div class="box"><b>Invoice details</b>Number: {{ inv.invoice_number }}<br>Tax point: {{ date(inv.issue_date) }}<br>{% if inv.due_date %}Due: {{ date(inv.due_date) }}{% else %}Due: on receipt{% endif %}{% if inv.purchase_order %}<br>PO: {{ inv.purchase_order }}{% endif %}</div>
+</div>
+{% include "_lines.html.j2" %}
+<table class="summary">
+  <tr><td>Total excluding VAT</td><td>{{ money(inv.subtotal) }}</td></tr>
+  <tr><td>Total VAT</td><td>{{ money(inv.tax_total) }}</td></tr>
+  <tr class="grand"><td>Total including VAT</td><td>{{ money(inv.total) }}</td></tr>
+</table>
+<p style="margin-top:28px">Payment to {{ inv.supplier.name }}. Remittance advice to {{ inv.supplier.email }}.</p>
+</body></html>

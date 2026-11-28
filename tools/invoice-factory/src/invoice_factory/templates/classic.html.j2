@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: Georgia, "Times New Roman", serif; color: #222; margin: 48px 56px; font-size: 12.5px; }
+  h1 { font-size: 30px; letter-spacing: 6px; margin: 0 0 28px; font-weight: normal; }
+  .head { display: flex; justify-content: space-between; }
+  .meta td { padding: 2px 0 2px 16px; }
+  .lines { width: 100%; border-collapse: collapse; margin-top: 28px; }
+  .lines th { border-bottom: 2px solid #222; padding: 6px; text-align: right; }
+  .lines td { border-bottom: 1px solid #ccc; padding: 6px; text-align: right; }
+  .left { text-align: left !important; }
+  .totals { margin-left: auto; margin-top: 16px; }
+  .totals td { padding: 3px 0 3px 32px; text-align: right; }
+  .grand td { font-weight: bold; border-top: 2px solid #222; padding-top: 6px; }
+  footer { margin-top: 40px; color: #555; }
+</style></head><body>
+<h1>INVOICE</h1>
+<div class="head">
+  <div><strong>{{ inv.supplier.name }}</strong><br>{{ inv.supplier.address }}<br>VAT No: {{ inv.supplier.tax_id }}<br>{{ inv.supplier.email }}</div>
+  <table class="meta">
+    <tr><td>Invoice No</td><td><strong>{{ inv.invoice_number }}</strong></td></tr>
+    <tr><td>Date</td><td>{{ date(inv.issue_date) }}</td></tr>
+    {% if inv.due_date %}<tr><td>Due date</td><td>{{ date(inv.due_date) }}</td></tr>{% endif %}
+    {% if inv.purchase_order %}<tr><td>Your ref</td><td>{{ inv.purchase_order }}</td></tr>{% endif %}
+  </table>
+</div>
+<p style="margin-top:28px"><strong>Invoice to:</strong><br>{{ inv.customer.name }}<br>{{ inv.customer.address }}</p>
+{% include "_lines.html.j2" %}
+<table class="totals">
+  <tr><td>Subtotal</td><td>{{ money(inv.subtotal) }}</td></tr>
+  <tr><td>{{ tax_label }}{% if not line_rates %} {{ rate(tax_rate) }}{% endif %}</td><td>{{ money(inv.tax_total) }}</td></tr>
+  <tr class="grand"><td>Total due</td><td>{{ money(inv.total) }}</td></tr>
+</table>
+<footer>{% if inv.due_date %}Please pay by {{ date(inv.due_date) }}.{% else %}Payment due on receipt.{% endif %} Thank you for your business.</footer>
+</body></html>

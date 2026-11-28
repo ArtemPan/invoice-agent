@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #222; margin: 44px 52px; font-size: 12px; }
+  .brand { color: #b5472a; font-size: 22px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin: 28px 0; }
+  h4 { margin: 0 0 6px; color: #b5472a; font-size: 11px; text-transform: uppercase; }
+  .lines { width: 100%; border-collapse: collapse; }
+  .lines th { background: #b5472a; color: #fff; padding: 7px; text-align: right; }
+  .lines td { padding: 7px; text-align: right; }
+  .lines tbody tr:nth-child(even) { background: #f7f1ee; }
+  .left { text-align: left !important; }
+  .totals { width: 300px; margin: 18px 0 0 auto; border-collapse: collapse; }
+  .totals td { padding: 4px 8px; text-align: right; }
+  .totals .grand td { background: #b5472a; color: #fff; font-weight: 700; }
+</style></head><body>
+<div class="brand">{{ inv.supplier.name }}</div>
+<div>{{ inv.supplier.address }} · EIN {{ inv.supplier.tax_id }}</div>
+<div class="grid">
+  <div><h4>Bill to</h4>{{ inv.customer.name }}<br>{{ inv.customer.address }}</div>
+  <div><h4>Invoice #</h4>{{ inv.invoice_number }}{% if inv.purchase_order %}<h4 style="margin-top:12px">P.O. #</h4>{{ inv.purchase_order }}{% endif %}</div>
+  <div><h4>Invoice date</h4>{{ date(inv.issue_date) }}<h4 style="margin-top:12px">Due date</h4>{% if inv.due_date %}{{ date(inv.due_date) }}{% else %}Upon receipt{% endif %}</div>
+</div>
+{% include "_lines.html.j2" %}
+<table class="totals">
+  <tr><td>Subtotal</td><td>{{ money(inv.subtotal) }}</td></tr>
+  <tr><td>Sales tax ({{ rate(tax_rate) }})</td><td>{{ money(inv.tax_total) }}</td></tr>
+  <tr class="grand"><td>Balance due</td><td>{{ money(inv.total) }}</td></tr>
+</table>
+<p style="margin-top:32px;color:#666">Make checks payable to {{ inv.supplier.name }}. Questions? {{ inv.supplier.email }}</p>
+</body></html>

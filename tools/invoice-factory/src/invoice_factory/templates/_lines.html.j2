@@ -1,0 +1,22 @@
+<table class="lines">
+  <thead>
+    <tr>
+      <th class="left">Description</th>
+      <th>Qty</th>
+      <th>Unit price</th>
+      {% if line_rates %}<th>{{ tax_label }}</th>{% endif %}
+      <th>Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in inv.line_items %}
+    <tr>
+      <td class="left">{{ line.description }}</td>
+      <td>{{ qty(line.quantity) }}</td>
+      <td>{{ money(line.unit_price) }}</td>
+      {% if line_rates %}<td>{{ rate(line.tax_rate) }}</td>{% endif %}
+      <td>{{ money(line.amount) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

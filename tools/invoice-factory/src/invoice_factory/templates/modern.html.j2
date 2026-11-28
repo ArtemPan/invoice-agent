@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1d2433; margin: 0; font-size: 12px; }
+  .band { background: #1f3a5f; color: #fff; padding: 36px 48px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .band h1 { margin: 0; font-size: 26px; font-weight: 300; }
+  .band .number { font-size: 14px; opacity: .85; }
+  main { padding: 32px 48px; }
+  .parties { display: flex; gap: 48px; }
+  .parties div { flex: 1; }
+  .label { text-transform: uppercase; font-size: 10px; letter-spacing: 1.5px; color: #6b7891; margin-bottom: 4px; }
+  .dates { display: flex; gap: 40px; margin: 24px 0; }
+  .lines { width: 100%; border-collapse: collapse; }
+  .lines th { background: #eef2f8; padding: 8px; text-align: right; font-weight: 600; }
+  .lines td { padding: 8px; text-align: right; border-bottom: 1px solid #e3e8f0; }
+  .left { text-align: left !important; }
+  .totals { width: 280px; margin: 20px 0 0 auto; }
+  .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .totals .grand { font-size: 16px; font-weight: 700; color: #1f3a5f; border-top: 2px solid #1f3a5f; margin-top: 6px; padding-top: 8px; }
+</style></head><body>
+<div class="band"><h1>{{ inv.supplier.name }}</h1><div class="number">Invoice {{ inv.invoice_number }}</div></div>
+<main>
+  <div class="parties">
+    <div><div class="label">From</div>{{ inv.supplier.address }}<br>VAT {{ inv.supplier.tax_id }}<br>{{ inv.supplier.email }}</div>
+    <div><div class="label">Bill to</div><strong>{{ inv.customer.name }}</strong><br>{{ inv.customer.address }}{% if inv.customer.tax_id %}<br>VAT {{ inv.customer.tax_id }}{% endif %}</div>
+  </div>
+  <div class="dates">
+    <div><div class="label">Issued</div>{{ date(inv.issue_date) }}</div>
+    {% if inv.due_date %}<div><div class="label">Due</div>{{ date(inv.due_date) }}</div>{% endif %}
+    {% if inv.purchase_order %}<div><div class="label">Purchase order</div>{{ inv.purchase_order }}</div>{% endif %}
+    <div><div class="label">Currency</div>{{ inv.currency }}</div>
+  </div>
+  {% include "_lines.html.j2" %}
+  <div class="totals">
+    <div><span>Net amount</span><span>{{ money(inv.subtotal) }}</span></div>
+    <div><span>{{ tax_label }}{% if not line_rates %} {{ rate(tax_rate) }}{% endif %}</span><span>{{ money(inv.tax_total) }}</span></div>
+    <div class="grand"><span>Total</span><span>{{ money(inv.total) }}</span></div>
+  </div>
+</main>
+</body></html>

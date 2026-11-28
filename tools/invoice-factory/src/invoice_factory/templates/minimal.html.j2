@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { font-family: "Courier New", monospace; color: #111; margin: 56px; font-size: 12px; }
+  .top { display: flex; justify-content: space-between; border-bottom: 1px dashed #111; padding-bottom: 16px; }
+  .lines { width: 100%; border-collapse: collapse; margin-top: 24px; }
+  .lines th, .lines td { padding: 4px 6px; text-align: right; }
+  .lines thead th { border-bottom: 1px dashed #111; }
+  .left { text-align: left !important; }
+  .sum { margin-top: 18px; text-align: right; line-height: 1.9; }
+  .sum strong { font-size: 14px; }
+</style></head><body>
+<div class="top">
+  <div>{{ inv.supplier.name }}<br>{{ inv.supplier.address }}<br>USt-IdNr./VAT: {{ inv.supplier.tax_id }}</div>
+  <div style="text-align:right">INVOICE {{ inv.invoice_number }}<br>Date {{ date(inv.issue_date) }}{% if inv.due_date %}<br>Payable by {{ date(inv.due_date) }}{% endif %}</div>
+</div>
+<p>Customer: {{ inv.customer.name }}, {{ inv.customer.address }}{% if inv.purchase_order %}<br>Order reference: {{ inv.purchase_order }}{% endif %}</p>
+{% include "_lines.html.j2" %}
+<div class="sum">
+  Net total {{ money(inv.subtotal) }}<br>
+  {{ tax_label }} {{ rate(tax_rate) }} {{ money(inv.tax_total) }}<br>
+  <strong>Amount due {{ money(inv.total) }}</strong>
+</div>
+</body></html>
