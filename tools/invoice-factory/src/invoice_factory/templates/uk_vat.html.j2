@@ -16,8 +16,8 @@
 </style></head><body>
 <div class="title"><h1>VAT INVOICE</h1><div>All amounts in {{ inv.currency }}</div></div>
 <div class="boxes">
-  <div class="box"><b>Supplier</b>{{ inv.supplier.name }}<br>{{ inv.supplier.address }}<br>VAT registration: {{ inv.supplier.tax_id }}</div>
-  <div class="box"><b>Customer</b>{{ inv.customer.name }}<br>{{ inv.customer.address }}</div>
+  <div class="box"><b>Supplier</b>{{ inv.supplier.name }}<br>{{ inv.supplier.address }}<br>VAT registration: {{ inv.supplier.tax_id }}<br>{{ inv.supplier.email }}</div>
+  <div class="box"><b>Customer</b>{{ inv.customer.name }}<br>{{ inv.customer.address }}{% if inv.customer.tax_id %}<br>VAT No: {{ inv.customer.tax_id }}{% endif %}</div>
   <div class="box"><b>Invoice details</b>Number: {{ inv.invoice_number }}<br>Tax point: {{ date(inv.issue_date) }}<br>{% if inv.due_date %}Due: {{ date(inv.due_date) }}{% else %}Due: on receipt{% endif %}{% if inv.purchase_order %}<br>PO: {{ inv.purchase_order }}{% endif %}</div>
 </div>
 {% include "_lines.html.j2" %}

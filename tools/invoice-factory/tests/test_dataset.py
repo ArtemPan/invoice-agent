@@ -53,3 +53,14 @@ def test_printed_document_shows_the_amounts_from_the_ground_truth() -> None:
 
 def test_the_same_seed_builds_the_same_documents() -> None:
     assert [sample.pdf for sample in samples()] == [sample.pdf for sample in samples()]
+
+
+def test_every_expected_party_detail_is_printed_on_the_document() -> None:
+    for sample in samples():
+        invoice = sample.ground_truth.invoice
+        if invoice is None:
+            continue
+        html = sample.pdf.decode().removeprefix("scan:")
+        for value in (invoice.supplier.email, invoice.supplier.tax_id, invoice.customer.tax_id):
+            if value is not None:
+                assert value in html, (sample.ground_truth.sample_id, value)

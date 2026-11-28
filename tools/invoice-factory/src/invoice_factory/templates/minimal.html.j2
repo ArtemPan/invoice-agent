@@ -10,10 +10,10 @@
   .sum strong { font-size: 14px; }
 </style></head><body>
 <div class="top">
-  <div>{{ inv.supplier.name }}<br>{{ inv.supplier.address }}<br>USt-IdNr./VAT: {{ inv.supplier.tax_id }}</div>
+  <div>{{ inv.supplier.name }}<br>{{ inv.supplier.address }}<br>USt-IdNr./VAT: {{ inv.supplier.tax_id }}<br>{{ inv.supplier.email }}</div>
   <div style="text-align:right">INVOICE {{ inv.invoice_number }}<br>Date {{ date(inv.issue_date) }}{% if inv.due_date %}<br>Payable by {{ date(inv.due_date) }}{% endif %}</div>
 </div>
-<p>Customer: {{ inv.customer.name }}, {{ inv.customer.address }}{% if inv.purchase_order %}<br>Order reference: {{ inv.purchase_order }}{% endif %}</p>
+<p>Customer: {{ inv.customer.name }}, {{ inv.customer.address }}{% if inv.customer.tax_id %}, VAT {{ inv.customer.tax_id }}{% endif %}{% if inv.purchase_order %}<br>Order reference: {{ inv.purchase_order }}{% endif %}</p>
 {% include "_lines.html.j2" %}
 <div class="sum">
   Net total {{ money(inv.subtotal) }}<br>

@@ -16,7 +16,7 @@
 <div class="brand">{{ inv.supplier.name }}</div>
 <div>{{ inv.supplier.address }} · EIN {{ inv.supplier.tax_id }}</div>
 <div class="grid">
-  <div><h4>Bill to</h4>{{ inv.customer.name }}<br>{{ inv.customer.address }}</div>
+  <div><h4>Bill to</h4>{{ inv.customer.name }}<br>{{ inv.customer.address }}{% if inv.customer.tax_id %}<br>VAT No: {{ inv.customer.tax_id }}{% endif %}</div>
   <div><h4>Invoice #</h4>{{ inv.invoice_number }}{% if inv.purchase_order %}<h4 style="margin-top:12px">P.O. #</h4>{{ inv.purchase_order }}{% endif %}</div>
   <div><h4>Invoice date</h4>{{ date(inv.issue_date) }}<h4 style="margin-top:12px">Due date</h4>{% if inv.due_date %}{{ date(inv.due_date) }}{% else %}Upon receipt{% endif %}</div>
 </div>

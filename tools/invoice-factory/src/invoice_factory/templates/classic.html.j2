@@ -23,7 +23,7 @@
     {% if inv.purchase_order %}<tr><td>Your ref</td><td>{{ inv.purchase_order }}</td></tr>{% endif %}
   </table>
 </div>
-<p style="margin-top:28px"><strong>Invoice to:</strong><br>{{ inv.customer.name }}<br>{{ inv.customer.address }}</p>
+<p style="margin-top:28px"><strong>Invoice to:</strong><br>{{ inv.customer.name }}<br>{{ inv.customer.address }}{% if inv.customer.tax_id %}<br>VAT No: {{ inv.customer.tax_id }}{% endif %}</p>
 {% include "_lines.html.j2" %}
 <table class="totals">
   <tr><td>Subtotal</td><td>{{ money(inv.subtotal) }}</td></tr>
