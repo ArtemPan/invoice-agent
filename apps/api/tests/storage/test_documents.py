@@ -240,3 +240,14 @@ async def test_copies_finished_documents_as_samples(session: AsyncSession, owner
     assert copy.origin is DocumentOrigin.SAMPLE
     assert (copy.invoice, copy.issues, copy.storage_key) == (original.invoice, original.issues, original.storage_key)
     assert await documents.count_uploads(owner_id=owner.id) == 0
+
+
+async def test_claims_a_named_document_unless_someone_is_processing_it(session: AsyncSession) -> None:
+    documents = DocumentRepository(session)
+    document_id = await add_document(documents)
+    await documents.mark_failed(document_id, "first try failed")
+
+    claimed = await documents.claim(document_id)
+
+    assert claimed is not None and claimed.status is DocumentStatus.PROCESSING
+    assert await documents.claim(document_id) is None

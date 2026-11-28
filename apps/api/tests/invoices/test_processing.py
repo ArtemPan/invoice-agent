@@ -1,3 +1,5 @@
+import asyncio
+import uuid
 from datetime import date
 
 import pytest
@@ -6,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from invoice_agent.accounts.users import UserKind
 from invoice_agent.extraction.pipeline import ExtractionPipeline
 from invoice_agent.extraction.schema import ReadPayload
+from invoice_agent.invoices.errors import DocumentNotFound
 from invoice_agent.invoices.processing import DocumentProcessor
 from invoice_agent.invoices.service import DocumentService
 from invoice_agent.invoices.statuses import DocumentKind, DocumentStatus
@@ -82,3 +85,30 @@ async def test_requeues_documents_interrupted_by_a_crash(
         await DocumentRepository(session).claim_next_queued()
 
     assert await processor(committed_sessions, files, FakeReader()).requeue_stuck() == 1
+
+
+async def test_waits_for_the_worker_instead_of_processing_a_document_twice(
+    committed_sessions: async_sessionmaker[AsyncSession], files: MemoryFileStore
+) -> None:
+    await submit(committed_sessions, files)
+    async with committed_sessions.begin() as session:
+        taken_by_worker = await DocumentRepository(session).claim_next_queued()
+    assert taken_by_worker is not None
+    reader = FakeReader(invoice_payload())
+    cli = DocumentProcessor(committed_sessions, files, ExtractionPipeline(reader), poll_interval=0.01)
+
+    waiting = asyncio.create_task(cli.process(taken_by_worker.id))
+    await asyncio.sleep(0.05)
+    assert not waiting.done()
+    async with committed_sessions.begin() as session:
+        await DocumentRepository(session).mark_failed(taken_by_worker.id, "finished by the worker")
+
+    result = await asyncio.wait_for(waiting, timeout=1)
+
+    assert (result.status, result.error) == (DocumentStatus.FAILED, "finished by the worker")
+    assert reader.calls == []
+
+
+async def test_reports_an_unknown_document_on_request(committed_sessions: async_sessionmaker[AsyncSession]) -> None:
+    with pytest.raises(DocumentNotFound):
+        await processor(committed_sessions, MemoryFileStore(), FakeReader()).process(uuid.uuid4())

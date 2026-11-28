@@ -116,6 +116,19 @@ class DocumentRepository:
         )
         return await self._require(document_id)
 
+    async def claim(self, document_id: uuid.UUID) -> DocumentRecord | None:
+        query = (
+            select(DocumentRow.id)
+            .where(DocumentRow.id == document_id, DocumentRow.status != DocumentStatus.PROCESSING)
+            .with_for_update(skip_locked=True)
+        )
+        if await self._session.scalar(query) is None:
+            return None
+        await self._session.execute(
+            update(DocumentRow).where(DocumentRow.id == document_id).values(status=DocumentStatus.PROCESSING)
+        )
+        return await self._require(document_id)
+
     async def requeue_stuck(self) -> int:
         result = await self._session.execute(
             update(DocumentRow)
