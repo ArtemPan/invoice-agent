@@ -1,0 +1,15 @@
+from functools import cache
+from importlib.resources import files
+from string import Template
+
+PROMPT_VERSION = "v1"
+
+
+@cache
+def load_prompt(name: str) -> str:
+    return files(__package__).joinpath(f"{name}_{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+
+
+def repair_prompt(previous_json: str, issues: list[str]) -> str:
+    template = Template(load_prompt("repair"))
+    return template.substitute(previous=previous_json, issues="\n".join(f"- {issue}" for issue in issues))

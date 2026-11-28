@@ -5,8 +5,11 @@ description = "Reads supplier invoices with an LLM, checks the numbers and store
 authors = [{ name = "artempan", email = "59053934+ArtemPan@users.noreply.github.com" }]
 requires-python = ">=3.15"
 dependencies = [
+    "google-genai>=3.6.1",
+    "httpx>=0.29.0",
     "langgraph>=1.2.24",
     "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
 ]
 
 [build-system]
