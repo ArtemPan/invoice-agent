@@ -107,23 +107,23 @@ The web app's TypeScript types are generated from the API's OpenAPI schema and c
 
 ## Web app
 
-Next.js 16 with the App Router, TypeScript, Tailwind CSS 4 and a few shadcn/ui components. Data fetching on the client with TanStack Query through a typed client generated from the OpenAPI schema; documents still in the queue are polled every two seconds.
+Next.js 16 with the App Router, TypeScript, Tailwind CSS 4 and a handful of small components of its own. Data fetching on the client with TanStack Query through a typed client generated from the OpenAPI schema; documents still in the queue are polled every two seconds. The PDF is drawn page by page with pdf.js, because mobile browsers do not show PDFs inside a frame.
 
 Pages:
 
 1. `/`: what the system does, the measured accuracy, "Try without signing up", "Sign in".
 2. `/login` and `/register`.
 3. `/documents`: drop zone for PDFs, the documents table with status filters, the remaining allowance. Guests see a banner with uploads left, when their data expires and a link to create an account.
-4. `/documents/[id]`: the PDF on the left; on the right the status, the issues, parties, dates, line items and totals. Each issue's `field` path (for example `line_items[2].amount`) highlights the matching value. Model, tokens and processing time at the bottom.
+4. `/documents/[id]`: the PDF on the left, drawn with pdf.js; on the right the status, the issues, parties, dates, line items and totals. Each issue's `field` path (for example `line_items[2].amount`) highlights the matching value. Model, tokens and processing time at the bottom.
 
 Signed-out visitors who open a page that needs a session go to `/`.
 
 ## Testing
 
 - API: the same style as phase 1, against a real Postgres. Sign-in, guest upgrade, lockout, cookie flags, ownership (one user cannot read, list or download another user's documents), every limit, origin check, showcase copying and housekeeping.
-- Web: Vitest and Testing Library for the issue highlighting, the upload states and the guest banner; one Playwright test for the main path (guest, upload, result) against the API with the fake reader.
-- CI runs both, plus the check that the generated types are current.
+- Web: Vitest and Testing Library for the issue highlighting, formatting, the upload states and the guest banner; one Playwright test for the main path (guest, example with an error, registration, sign out and back in) against a local stack with the showcase seeded. It makes no model calls.
+- CI runs the API suite, the web lint, type check, unit tests and build, and the check that the generated types are current. The Playwright test runs locally, because the showcase needs real model output.
 
 ## Configuration
 
-New settings: `cookie_secure`, `allowed_origins`, `guest_upload_limit`, `member_daily_upload_limit`, `daily_upload_cap`. `DATABASE_URL` accepts the `postgresql://...?sslmode=require` form that Neon gives and is converted for asyncpg. The container listens on `$PORT` when the host sets it.
+New settings: `cookie_secure`, `allowed_origins`, `guest_upload_limit`, `member_daily_upload_limit`, `daily_upload_cap`, `housekeeping_interval_seconds`. `DATABASE_URL` accepts the `postgresql://...?sslmode=require` form that Neon gives and is converted for asyncpg. The container listens on `$PORT` when the host sets it.
