@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+  --color-canvas: oklch(0.985 0.002 247);
+  --color-ink: oklch(0.21 0.02 265);
+  --color-muted: oklch(0.55 0.02 264);
+  --color-line: oklch(0.92 0.005 264);
+  --color-brand: oklch(0.45 0.13 264);
+  --color-brand-strong: oklch(0.38 0.14 264);
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}

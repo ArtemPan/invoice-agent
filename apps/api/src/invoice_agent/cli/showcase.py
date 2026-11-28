@@ -12,7 +12,7 @@ from invoice_agent.config import Settings
 from invoice_agent.invoices.records import DocumentRecord
 from invoice_agent.logs import configure_logging
 
-SHOWCASE_SAMPLES = ("025", "019", "013", "036", "031", "034", "038")
+SHOWCASE_SAMPLES = ("038", "036", "013", "019", "025", "031", "034")
 
 
 def seed_showcase(

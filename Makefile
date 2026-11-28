@@ -1,7 +1,8 @@
-.PHONY: install db up down migrate revision run samples eval lint format typecheck test check
+.PHONY: install db up down migrate revision run samples eval showcase api-types lint format typecheck test check web web-check
 
 install:
 	uv sync
+	cd apps/web && pnpm install
 
 db:
 	docker compose up -d --wait db
@@ -26,6 +27,19 @@ samples:
 
 eval:
 	uv run invoice-agent evaluate --model $(or $(model),gemini-3.5-flash-lite)
+
+showcase:
+	uv run invoice-agent seed-showcase
+
+api-types:
+	uv run invoice-agent openapi
+	cd apps/web && pnpm api-types
+
+web:
+	cd apps/web && pnpm dev
+
+web-check:
+	cd apps/web && pnpm lint && pnpm typecheck && pnpm test
 
 lint:
 	uv run ruff check .
