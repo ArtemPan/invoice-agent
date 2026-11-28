@@ -2,7 +2,9 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from invoice_agent.extraction.schema import ExtractedInvoice, ExtractedLineItem, ExtractedParty, ReadPayload
 from invoice_agent.invoices.models import Currency, Invoice, LineItem, Party
+from invoice_agent.invoices.statuses import DocumentKind
 
 
 def make_line_item(**overrides: Any) -> LineItem:
@@ -38,3 +40,30 @@ def make_invoice(**overrides: Any) -> Invoice:
         "total": Decimal("1440.00"),
     }
     return Invoice(**(fields | overrides))
+
+
+def make_extracted_invoice(**overrides: Any) -> ExtractedInvoice:
+    fields: dict[str, Any] = {
+        "invoice_number": "INV-1042",
+        "issue_date": "2026-11-03",
+        "due_date": "2026-12-03",
+        "currency": "GBP",
+        "supplier": ExtractedParty(name="Northwind Office Supply Ltd", tax_id="GB123456789"),
+        "customer": ExtractedParty(name="Harbour Analytics Ltd"),
+        "line_items": [
+            ExtractedLineItem(
+                description="Standing desk", quantity="2", unit_price="450.00", amount="900.00", tax_rate="20"
+            ),
+            ExtractedLineItem(
+                description="Monitor arm", quantity="4", unit_price="75.00", amount="300.00", tax_rate="20%"
+            ),
+        ],
+        "subtotal": "1,200.00",
+        "tax_total": "£240.00",
+        "total": "1440.00",
+    }
+    return ExtractedInvoice.model_validate(fields | overrides)
+
+
+def invoice_payload(**overrides: Any) -> ReadPayload:
+    return ReadPayload(kind=DocumentKind.INVOICE, invoice=make_extracted_invoice(**overrides))
