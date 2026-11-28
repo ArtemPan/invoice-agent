@@ -202,11 +202,13 @@ Tables:
 
 | Table | Columns |
 | --- | --- |
-| `documents` | id (uuid), filename, sha256 (unique), size_bytes, storage_key, status, attempts, error, created_at, processed_at |
-| `invoices` | id, document_id (unique), invoice_number, supplier and customer fields, currency, issue_date, due_date, subtotal, tax_total, total, raw_output (jsonb), model |
+| `documents` | id (uuid), filename, sha256 (unique), size_bytes, storage_key, status, attempts, error, model_version, input_tokens, output_tokens, raw_output (jsonb), created_at, processed_at |
+| `invoices` | id, document_id (unique), invoice_number, supplier and customer fields, currency, issue_date, due_date, subtotal, tax_total, total |
 | `line_items` | id, invoice_id, position, description, quantity, unit_price, amount, tax_rate |
-| `issues` | id, document_id, code, severity, field, message |
+| `issues` | id, document_id, position, code, severity, field, message |
 
+- The model output, model version and token counts belong to the document, not the invoice: a document that needs review or was rejected has no invoice row but its model output must still be inspectable.
+- The Postgres service listens on host port 5433, so it can run next to another local Postgres on 5432.
 - Money columns are `NUMERIC(14, 2)`; quantity and unit price are `NUMERIC(14, 4)`.
 - PDFs are stored on disk under a configurable directory through a `FileStore` interface; the database keeps the key.
 - Repositories expose domain operations (`add_document`, `claim_next_queued`, `save_result`, `get_document`, `list_invoices`) and hide SQL from services.

@@ -1,7 +1,19 @@
-.PHONY: install lint format typecheck test check
+.PHONY: install up down migrate revision lint format typecheck test check
 
 install:
 	uv sync
+
+up:
+	docker compose up -d --wait db
+
+down:
+	docker compose down
+
+migrate:
+	cd apps/api && uv run alembic upgrade head
+
+revision:
+	cd apps/api && uv run alembic revision --autogenerate -m "$(m)"
 
 lint:
 	uv run ruff check .
