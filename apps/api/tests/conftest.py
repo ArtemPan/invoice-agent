@@ -9,7 +9,9 @@ from alembic.config import Config
 from sqlalchemy import make_url, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from invoice_agent.accounts.users import User
 from invoice_agent.storage.db import create_engine
+from tests.factories import add_user
 
 API_ROOT = Path(__file__).parents[1]
 TEST_DATABASE_URL = os.environ.get(
@@ -59,4 +61,10 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 async def committed_sessions(engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     yield async_sessionmaker(engine, expire_on_commit=False)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE documents CASCADE"))
+        await connection.execute(text("TRUNCATE documents, sessions, failed_logins, stored_files CASCADE"))
+        await connection.execute(text("DELETE FROM users WHERE kind <> 'system'"))
+
+
+@pytest.fixture
+async def owner(session: AsyncSession) -> User:
+    return await add_user(session)

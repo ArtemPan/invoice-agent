@@ -1,10 +1,15 @@
-from datetime import date
+import uuid
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from invoice_agent.accounts.users import CLI_USER_ID, User, UserKind
 from invoice_agent.extraction.schema import ExtractedInvoice, ExtractedLineItem, ExtractedParty, ReadPayload
 from invoice_agent.invoices.models import Currency, Invoice, LineItem, Party
 from invoice_agent.invoices.statuses import DocumentKind
+from invoice_agent.storage.users import UserRepository
 
 
 def make_line_item(**overrides: Any) -> LineItem:
@@ -67,3 +72,16 @@ def make_extracted_invoice(**overrides: Any) -> ExtractedInvoice:
 
 def invoice_payload(**overrides: Any) -> ReadPayload:
     return ReadPayload(kind=DocumentKind.INVOICE, invoice=make_extracted_invoice(**overrides))
+
+
+async def add_user(session: AsyncSession, kind: UserKind = UserKind.MEMBER) -> User:
+    users = UserRepository(session)
+    match kind:
+        case UserKind.GUEST:
+            return await users.add_guest(datetime.now(UTC) + timedelta(days=7))
+        case UserKind.MEMBER:
+            return await users.add_member(f"{uuid.uuid4().hex[:12]}@example.com", "not a real hash")
+        case UserKind.SYSTEM:
+            cli = await users.get(CLI_USER_ID)
+            assert cli is not None
+            return cli

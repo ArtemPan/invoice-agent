@@ -4,12 +4,25 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, Index, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from invoice_agent.accounts.users import UserKind
 from invoice_agent.invoices.issues import Severity
-from invoice_agent.invoices.statuses import DocumentStatus
+from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
 
 MONEY = Numeric(14, 2)
 UNIT_VALUE = Numeric(14, 4)
@@ -27,13 +40,60 @@ class Base(DeclarativeBase):
     pass
 
 
-class DocumentRow(Base):
-    __tablename__ = "documents"
-    __table_args__ = (Index("ix_documents_status_created_at", "status", "created_at"),)
+class UserRow(Base):
+    __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    kind: Mapped[UserKind] = mapped_column(stored_as_value(UserKind))
+    email: Mapped[str | None] = mapped_column(String(255), unique=True)
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class SessionRow(Base):
+    __tablename__ = "sessions"
+
+    token_digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class FailedLoginRow(Base):
+    __tablename__ = "failed_logins"
+    __table_args__ = (Index("ix_failed_logins_email_attempted_at", "email", "attempted_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(255))
+    attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class StoredFileRow(Base):
+    __tablename__ = "stored_files"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    size_bytes: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DocumentRow(Base):
+    __tablename__ = "documents"
+    __table_args__ = (
+        Index("ix_documents_status_created_at", "status", "created_at"),
+        Index("ix_documents_owner_id_created_at", "owner_id", "created_at"),
+        Index("ix_documents_storage_key", "storage_key"),
+        UniqueConstraint("owner_id", "sha256", name="uq_documents_owner_id_sha256"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE", name="fk_documents_owner_id_users")
+    )
+    origin: Mapped[DocumentOrigin] = mapped_column(stored_as_value(DocumentOrigin), default=DocumentOrigin.UPLOAD)
     filename: Mapped[str] = mapped_column(String(255))
-    sha256: Mapped[str] = mapped_column(String(64), unique=True)
+    sha256: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int]
     storage_key: Mapped[str] = mapped_column(String(255))
     status: Mapped[DocumentStatus] = mapped_column(stored_as_value(DocumentStatus))

@@ -6,11 +6,11 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from invoice_agent.accounts.users import CLI_USER_ID, User
 from invoice_agent.cli.runtime import Runtime, open_runtime
 from invoice_agent.config import Settings
 from invoice_agent.invoices.errors import DocumentError
 from invoice_agent.invoices.records import DocumentRecord
-from invoice_agent.invoices.service import DocumentService
 from invoice_agent.logs import configure_logging
 
 
@@ -28,14 +28,14 @@ async def run(path: Path, settings: Settings) -> list[DocumentRecord]:
 
 
 async def extract_all(path: Path, runtime: Runtime) -> list[DocumentRecord]:
-    return [await extract_one(pdf, runtime) for pdf in pdf_files(path)]
+    owner = await runtime.user(CLI_USER_ID)
+    return [await extract_one(pdf, runtime, owner) for pdf in pdf_files(path)]
 
 
-async def extract_one(pdf: Path, runtime: Runtime) -> DocumentRecord:
+async def extract_one(pdf: Path, runtime: Runtime, owner: User) -> DocumentRecord:
     async with runtime.sessions() as session:
-        service = DocumentService(session, runtime.files, max_upload_bytes=runtime.settings.max_upload_bytes)
         try:
-            submission = await service.submit(pdf.name, pdf.read_bytes())
+            submission = await runtime.documents(session, owner).submit(pdf.name, pdf.read_bytes())
         except DocumentError as error:
             raise typer.BadParameter(str(error)) from error
     if not submission.created:

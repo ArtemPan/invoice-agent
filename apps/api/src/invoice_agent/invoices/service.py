@@ -1,11 +1,16 @@
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from invoice_agent.accounts.users import User
+from invoice_agent.clock import utc_now
 from invoice_agent.invoices.errors import DocumentNotFound, FileTooLarge, NotAPdf
-from invoice_agent.invoices.records import DocumentRecord, InvoiceSummary
+from invoice_agent.invoices.limits import Allowance, UploadLimits, UploadPolicy
+from invoice_agent.invoices.records import DocumentRecord, DocumentSummary, InvoiceSummary
 from invoice_agent.invoices.statuses import DocumentStatus
 from invoice_agent.llm.document import Document
 from invoice_agent.storage.documents import DocumentRepository
@@ -22,13 +27,30 @@ class Submission:
     created: bool
 
 
+@dataclass(frozen=True)
+class StoredPdf:
+    filename: str
+    content: bytes
+
+
 class DocumentService:
-    def __init__(self, session: AsyncSession, files: FileStore, *, max_upload_bytes: int) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        files: FileStore,
+        owner: User,
+        *,
+        max_upload_bytes: int,
+        limits: UploadLimits | None = None,
+        clock: Callable[[], datetime] = utc_now,
+    ) -> None:
         self._session = session
         self._files = files
+        self._owner = owner
         self._max_upload_bytes = max_upload_bytes
         self._documents = DocumentRepository(session)
         self._invoices = InvoiceRepository(session)
+        self._policy = UploadPolicy(self._documents, limits or UploadLimits(), clock)
 
     async def submit(self, filename: str, content: bytes) -> Submission:
         if len(content) > self._max_upload_bytes:
@@ -37,15 +59,20 @@ class DocumentService:
             raise NotAPdf(filename)
 
         document = Document(filename=filename, content=content)
-        existing = await self._documents.get_by_sha256(document.sha256)
+        existing = await self._documents.get_by_sha256(self._owner.id, document.sha256)
         if existing is not None:
             return Submission(existing, created=False)
+        await self._policy.check(self._owner)
 
         storage_key = f"{document.sha256}.pdf"
         await self._files.save(storage_key, content)
         try:
             record = await self._documents.add(
-                filename=filename, sha256=document.sha256, size_bytes=len(content), storage_key=storage_key
+                owner_id=self._owner.id,
+                filename=filename,
+                sha256=document.sha256,
+                size_bytes=len(content),
+                storage_key=storage_key,
             )
             await self._session.commit()
         except IntegrityError:
@@ -54,10 +81,23 @@ class DocumentService:
         return Submission(record, created=True)
 
     async def get(self, document_id: uuid.UUID) -> DocumentRecord:
-        record = await self._documents.get(document_id)
+        record = await self._documents.get_owned(self._owner.id, document_id)
         if record is None:
             raise DocumentNotFound(document_id)
         return record
+
+    async def load_pdf(self, document_id: uuid.UUID) -> StoredPdf:
+        record = await self.get(document_id)
+        try:
+            content = await self._files.load(record.storage_key)
+        except FileNotFoundError as error:
+            raise DocumentNotFound(document_id) from error
+        return StoredPdf(record.filename, content)
+
+    async def list_documents(
+        self, *, status: DocumentStatus | None = None, limit: int = 50, cursor: Cursor | None = None
+    ) -> Page[DocumentSummary]:
+        return await self._documents.list(self._owner.id, status=status, limit=limit, cursor=cursor)
 
     async def list_invoices(
         self,
@@ -67,10 +107,13 @@ class DocumentService:
         limit: int = 50,
         cursor: Cursor | None = None,
     ) -> Page[InvoiceSummary]:
-        return await self._invoices.list(status=status, supplier=supplier, limit=limit, cursor=cursor)
+        return await self._invoices.list(self._owner.id, status=status, supplier=supplier, limit=limit, cursor=cursor)
+
+    async def allowance(self) -> Allowance:
+        return await self._policy.allowance(self._owner)
 
     async def _require_by_sha256(self, sha256: str) -> DocumentRecord:
-        record = await self._documents.get_by_sha256(sha256)
+        record = await self._documents.get_by_sha256(self._owner.id, sha256)
         if record is None:
             raise LookupError(f"document with sha256 {sha256} disappeared during upload")
         return record

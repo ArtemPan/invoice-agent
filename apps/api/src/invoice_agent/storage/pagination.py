@@ -1,5 +1,6 @@
 import base64
 import uuid
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -26,3 +27,9 @@ class Cursor:
 class Page[T]:
     items: tuple[T, ...]
     next_cursor: str | None
+
+
+def page_of[T](rows: Sequence[T], limit: int, cursor_of: Callable[[T], Cursor]) -> Page[T]:
+    items = tuple(rows[:limit])
+    next_cursor = cursor_of(items[-1]).encode() if len(rows) > limit else None
+    return Page(items=items, next_cursor=next_cursor)

@@ -1,10 +1,12 @@
+import uuid
+
 from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from invoice_agent.invoices.records import InvoiceSummary
 from invoice_agent.invoices.statuses import DocumentStatus
 from invoice_agent.storage.mappers import summary_from_rows
-from invoice_agent.storage.pagination import Cursor, Page
+from invoice_agent.storage.pagination import Cursor, Page, page_of
 from invoice_agent.storage.tables import DocumentRow, InvoiceRow
 
 
@@ -14,6 +16,7 @@ class InvoiceRepository:
 
     async def list(
         self,
+        owner_id: uuid.UUID,
         *,
         status: DocumentStatus | None = None,
         supplier: str | None = None,
@@ -23,6 +26,7 @@ class InvoiceRepository:
         query = (
             select(DocumentRow, InvoiceRow)
             .join(InvoiceRow, InvoiceRow.document_id == DocumentRow.id)
+            .where(DocumentRow.owner_id == owner_id)
             .order_by(DocumentRow.created_at.desc(), DocumentRow.id.desc())
             .limit(limit + 1)
         )
@@ -36,7 +40,5 @@ class InvoiceRepository:
             )
 
         rows = (await self._session.execute(query)).all()
-        summaries = tuple(summary_from_rows(document, invoice) for document, invoice in rows[:limit])
-        has_more = len(rows) > limit
-        next_cursor = Cursor(summaries[-1].created_at, summaries[-1].document_id).encode() if has_more else None
-        return Page(items=summaries, next_cursor=next_cursor)
+        summaries = [summary_from_rows(document, invoice) for document, invoice in rows]
+        return page_of(summaries, limit, lambda summary: Cursor(summary.created_at, summary.document_id))

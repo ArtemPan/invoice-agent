@@ -1,7 +1,12 @@
+from invoice_agent.accounts.users import User
 from invoice_agent.invoices.issues import Issue
 from invoice_agent.invoices.models import Currency, Invoice, LineItem, Party
-from invoice_agent.invoices.records import DocumentRecord, InvoiceSummary
-from invoice_agent.storage.tables import DocumentRow, InvoiceRow, IssueRow, LineItemRow
+from invoice_agent.invoices.records import DocumentRecord, DocumentSummary, InvoiceHeadline, InvoiceSummary
+from invoice_agent.storage.tables import DocumentRow, InvoiceRow, IssueRow, LineItemRow, UserRow
+
+
+def user_from_row(row: UserRow) -> User:
+    return User(id=row.id, kind=row.kind, email=row.email, created_at=row.created_at, expires_at=row.expires_at)
 
 
 def invoice_to_row(invoice: Invoice) -> InvoiceRow:
@@ -85,11 +90,13 @@ def issue_from_row(row: IssueRow) -> Issue:
 def document_from_row(row: DocumentRow) -> DocumentRecord:
     return DocumentRecord(
         id=row.id,
+        owner_id=row.owner_id,
         filename=row.filename,
         sha256=row.sha256,
         size_bytes=row.size_bytes,
         storage_key=row.storage_key,
         status=row.status,
+        origin=row.origin,
         attempts=row.attempts,
         created_at=row.created_at,
         processed_at=row.processed_at,
@@ -113,4 +120,27 @@ def summary_from_rows(document: DocumentRow, invoice: InvoiceRow) -> InvoiceSumm
         currency=Currency(invoice.currency),
         total=invoice.total,
         created_at=document.created_at,
+    )
+
+
+def summary_from_document(row: DocumentRow, invoice: InvoiceRow | None, issue_count: int) -> DocumentSummary:
+    headline = (
+        InvoiceHeadline(
+            invoice_number=invoice.invoice_number,
+            supplier_name=invoice.supplier_name,
+            currency=Currency(invoice.currency),
+            total=invoice.total,
+        )
+        if invoice is not None
+        else None
+    )
+    return DocumentSummary(
+        id=row.id,
+        filename=row.filename,
+        status=row.status,
+        origin=row.origin,
+        created_at=row.created_at,
+        processed_at=row.processed_at,
+        issue_count=issue_count,
+        invoice=headline,
     )

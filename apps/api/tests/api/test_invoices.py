@@ -2,7 +2,7 @@ import httpx
 
 from invoice_agent.llm.fake import FakeReader
 from tests.api.conftest import ClientFactory
-from tests.api.support import upload, wait_until_processed
+from tests.api.support import sign_up, upload, wait_until_processed
 from tests.factories import invoice_payload
 
 
@@ -13,6 +13,7 @@ async def test_lists_extracted_invoices_and_filters_by_status(make_client: Clien
         invoice_payload(invoice_number="INV-2001", total="1400.00"),
     )
     async with make_client(reader, start_worker=True) as client:
+        await sign_up(client)
         for name in ("clean", "broken"):
             document = (await client.post("/documents", files=upload(f"%PDF-{name}".encode(), f"{name}.pdf"))).json()
             await wait_until_processed(client, document["id"])
@@ -39,7 +40,7 @@ async def test_validates_query_parameters(client: httpx.AsyncClient) -> None:
     assert "limit" in response.json()["error"]["message"]
 
 
-async def test_reports_healthy_when_the_database_answers(client: httpx.AsyncClient) -> None:
-    response = await client.get("/health")
+async def test_reports_healthy_when_the_database_answers(anonymous: httpx.AsyncClient) -> None:
+    response = await anonymous.get("/health")
 
     assert response.json() == {"status": "ok"}

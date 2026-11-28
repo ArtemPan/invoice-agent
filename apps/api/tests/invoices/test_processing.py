@@ -1,9 +1,9 @@
 from datetime import date
-from pathlib import Path
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from invoice_agent.accounts.users import UserKind
 from invoice_agent.extraction.pipeline import ExtractionPipeline
 from invoice_agent.extraction.schema import ReadPayload
 from invoice_agent.invoices.processing import DocumentProcessor
@@ -11,30 +11,30 @@ from invoice_agent.invoices.service import DocumentService
 from invoice_agent.invoices.statuses import DocumentKind, DocumentStatus
 from invoice_agent.llm.fake import FakeReader
 from invoice_agent.storage.documents import DocumentRepository
-from invoice_agent.storage.files import LocalFileStore
-from tests.factories import invoice_payload, make_invoice
+from invoice_agent.storage.files import FileStore
+from tests.doubles import MemoryFileStore
+from tests.factories import add_user, invoice_payload, make_invoice
 
 PDF = b"%PDF-1.7 invoice INV-1042"
 
 
 @pytest.fixture
-def files(tmp_path: Path) -> LocalFileStore:
-    return LocalFileStore(tmp_path)
+def files() -> MemoryFileStore:
+    return MemoryFileStore()
 
 
-def processor(
-    sessions: async_sessionmaker[AsyncSession], files: LocalFileStore, reader: FakeReader
-) -> DocumentProcessor:
+def processor(sessions: async_sessionmaker[AsyncSession], files: FileStore, reader: FakeReader) -> DocumentProcessor:
     return DocumentProcessor(sessions, files, ExtractionPipeline(reader), today=lambda: date(2026, 11, 28))
 
 
-async def submit(sessions: async_sessionmaker[AsyncSession], files: LocalFileStore, content: bytes = PDF) -> None:
+async def submit(sessions: async_sessionmaker[AsyncSession], files: FileStore, content: bytes = PDF) -> None:
     async with sessions() as session:
-        await DocumentService(session, files, max_upload_bytes=10_000).submit("inv.pdf", content)
+        owner = await add_user(session, UserKind.SYSTEM)
+        await DocumentService(session, files, owner, max_upload_bytes=10_000).submit("inv.pdf", content)
 
 
 async def test_processes_the_next_queued_document(
-    committed_sessions: async_sessionmaker[AsyncSession], files: LocalFileStore
+    committed_sessions: async_sessionmaker[AsyncSession], files: MemoryFileStore
 ) -> None:
     await submit(committed_sessions, files)
 
@@ -46,13 +46,13 @@ async def test_processes_the_next_queued_document(
 
 
 async def test_returns_nothing_when_the_queue_is_empty(
-    committed_sessions: async_sessionmaker[AsyncSession], files: LocalFileStore
+    committed_sessions: async_sessionmaker[AsyncSession], files: MemoryFileStore
 ) -> None:
     assert await processor(committed_sessions, files, FakeReader()).process_next() is None
 
 
 async def test_reprocesses_a_document_on_request(
-    committed_sessions: async_sessionmaker[AsyncSession], files: LocalFileStore
+    committed_sessions: async_sessionmaker[AsyncSession], files: MemoryFileStore
 ) -> None:
     await submit(committed_sessions, files)
     reader = FakeReader(ReadPayload(kind=DocumentKind.OTHER), invoice_payload())
@@ -65,19 +65,17 @@ async def test_reprocesses_a_document_on_request(
     assert again.attempts == 2
 
 
-async def test_fails_a_document_whose_file_is_missing(
-    committed_sessions: async_sessionmaker[AsyncSession], tmp_path: Path
-) -> None:
-    await submit(committed_sessions, LocalFileStore(tmp_path / "old"))
+async def test_fails_a_document_whose_file_is_missing(committed_sessions: async_sessionmaker[AsyncSession]) -> None:
+    await submit(committed_sessions, MemoryFileStore())
 
-    processed = await processor(committed_sessions, LocalFileStore(tmp_path / "new"), FakeReader()).process_next()
+    processed = await processor(committed_sessions, MemoryFileStore(), FakeReader()).process_next()
 
     assert processed is not None
     assert (processed.status, processed.error) == (DocumentStatus.FAILED, "the stored file is missing")
 
 
 async def test_requeues_documents_interrupted_by_a_crash(
-    committed_sessions: async_sessionmaker[AsyncSession], files: LocalFileStore
+    committed_sessions: async_sessionmaker[AsyncSession], files: MemoryFileStore
 ) -> None:
     await submit(committed_sessions, files)
     async with committed_sessions.begin() as session:

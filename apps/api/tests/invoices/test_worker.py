@@ -5,18 +5,20 @@ from datetime import UTC, datetime
 import pytest
 
 from invoice_agent.invoices.records import DocumentRecord
-from invoice_agent.invoices.statuses import DocumentStatus
+from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
 from invoice_agent.invoices.worker import Worker
 
 
 def record() -> DocumentRecord:
     return DocumentRecord(
         id=uuid.uuid4(),
+        owner_id=uuid.uuid4(),
         filename="inv.pdf",
         sha256="0" * 64,
         size_bytes=1,
         storage_key="inv.pdf",
         status=DocumentStatus.VALID,
+        origin=DocumentOrigin.UPLOAD,
         attempts=1,
         created_at=datetime.now(UTC),
     )

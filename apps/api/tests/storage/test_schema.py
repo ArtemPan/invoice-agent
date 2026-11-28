@@ -1,3 +1,4 @@
+import uuid
 from decimal import Decimal
 
 import pytest
@@ -8,13 +9,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from sqlalchemy.orm import selectinload
 
+from invoice_agent.accounts.users import CLI_USER_ID, User
 from invoice_agent.invoices.statuses import DocumentStatus
 from invoice_agent.storage.tables import Base, DocumentRow, InvoiceRow, LineItemRow
 from tests.factories import make_invoice
 
 
-def document_row(sha256: str = "a" * 64) -> DocumentRow:
+def document_row(sha256: str = "a" * 64, owner_id: uuid.UUID = CLI_USER_ID) -> DocumentRow:
     return DocumentRow(
+        owner_id=owner_id,
         filename="inv-1042.pdf",
         sha256=sha256,
         size_bytes=48_000,
@@ -67,7 +70,14 @@ async def test_stores_money_without_losing_cents(session: AsyncSession) -> None:
     assert stored.line_items[0].unit_price == Decimal("0.1235")
 
 
-async def test_refuses_the_same_file_twice(session: AsyncSession) -> None:
+async def test_lets_different_owners_keep_the_same_file(session: AsyncSession, owner: User) -> None:
+    session.add(document_row(sha256="c" * 64))
+    session.add(document_row(sha256="c" * 64, owner_id=owner.id))
+
+    await session.flush()
+
+
+async def test_refuses_the_same_file_twice_for_one_owner(session: AsyncSession) -> None:
     session.add(document_row(sha256="b" * 64))
     await session.flush()
 

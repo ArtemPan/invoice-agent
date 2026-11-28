@@ -2,12 +2,32 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from invoice_agent.invoices.errors import DocumentError, DocumentNotFound, FileTooLarge, NotAPdf
+from invoice_agent.accounts.errors import (
+    AccountError,
+    EmailTaken,
+    InvalidCredentials,
+    NotAuthenticated,
+    TooManyAttempts,
+)
+from invoice_agent.invoices.errors import (
+    DemoLimitReached,
+    DocumentError,
+    DocumentNotFound,
+    FileTooLarge,
+    NotAPdf,
+    UploadLimitReached,
+)
 
-DOCUMENT_ERRORS: dict[type[DocumentError], tuple[int, str]] = {
+DOMAIN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     NotAPdf: (status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "not_a_pdf"),
     FileTooLarge: (status.HTTP_413_CONTENT_TOO_LARGE, "file_too_large"),
     DocumentNotFound: (status.HTTP_404_NOT_FOUND, "document_not_found"),
+    UploadLimitReached: (status.HTTP_429_TOO_MANY_REQUESTS, "upload_limit_reached"),
+    DemoLimitReached: (status.HTTP_429_TOO_MANY_REQUESTS, "demo_limit_reached"),
+    NotAuthenticated: (status.HTTP_401_UNAUTHORIZED, "not_authenticated"),
+    InvalidCredentials: (status.HTTP_401_UNAUTHORIZED, "invalid_credentials"),
+    EmailTaken: (status.HTTP_409_CONFLICT, "email_taken"),
+    TooManyAttempts: (status.HTTP_429_TOO_MANY_REQUESTS, "too_many_attempts"),
 }
 
 
@@ -23,13 +43,13 @@ def error_response(status_code: int, code: str, message: str) -> JSONResponse:
 
 
 def describe(error: Exception) -> tuple[int, str]:
-    for error_type, description in DOCUMENT_ERRORS.items():
+    for error_type, description in DOMAIN_ERRORS.items():
         if isinstance(error, error_type):
             return description
-    return status.HTTP_400_BAD_REQUEST, "invalid_document"
+    return status.HTTP_400_BAD_REQUEST, "invalid_request"
 
 
-async def handle_document_error(_: Request, error: Exception) -> JSONResponse:
+async def handle_domain_error(_: Request, error: Exception) -> JSONResponse:
     status_code, code = describe(error)
     return error_response(status_code, code, str(error))
 
@@ -46,6 +66,7 @@ async def handle_validation_error(_: Request, error: Exception) -> JSONResponse:
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(DocumentError, handle_document_error)
+    app.add_exception_handler(DocumentError, handle_domain_error)
+    app.add_exception_handler(AccountError, handle_domain_error)
     app.add_exception_handler(ApiError, handle_api_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)

@@ -1,11 +1,11 @@
-import asyncio
-import os
-import re
-import tempfile
-from pathlib import Path
+from datetime import datetime
 from typing import Protocol
 
-SAFE_KEY = re.compile(r"^[A-Za-z0-9._-]+$")
+from sqlalchemy import delete, exists, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from invoice_agent.storage.tables import DocumentRow, StoredFileRow
 
 
 class FileStore(Protocol):
@@ -14,23 +14,38 @@ class FileStore(Protocol):
     async def load(self, key: str) -> bytes: ...
 
 
-class LocalFileStore:
-    def __init__(self, root: Path) -> None:
-        self._root = root
+class StoredFileRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
 
     async def save(self, key: str, content: bytes) -> None:
-        await asyncio.to_thread(self._write, self._path(key), content)
+        statement = insert(StoredFileRow).values(key=key, content=content, size_bytes=len(content))
+        await self._session.execute(statement.on_conflict_do_nothing(index_elements=[StoredFileRow.key]))
 
     async def load(self, key: str) -> bytes:
-        return await asyncio.to_thread(self._path(key).read_bytes)
+        content = await self._session.scalar(select(StoredFileRow.content).where(StoredFileRow.key == key))
+        if content is None:
+            raise FileNotFoundError(key)
+        return content
 
-    def _path(self, key: str) -> Path:
-        if not SAFE_KEY.match(key) or key.startswith("."):
-            raise ValueError(f"unsafe storage key {key!r}")
-        return self._root / key
+    async def delete_orphans(self, created_before: datetime) -> int:
+        referenced = exists().where(DocumentRow.storage_key == StoredFileRow.key)
+        result = await self._session.execute(
+            delete(StoredFileRow)
+            .where(StoredFileRow.created_at < created_before, ~referenced)
+            .returning(StoredFileRow.key)
+        )
+        return len(result.all())
 
-    def _write(self, path: Path, content: bytes) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
-            temporary.write(content)
-        os.replace(temporary.name, path)
+
+class DatabaseFileStore:
+    def __init__(self, sessions: async_sessionmaker[AsyncSession]) -> None:
+        self._sessions = sessions
+
+    async def save(self, key: str, content: bytes) -> None:
+        async with self._sessions.begin() as session:
+            await StoredFileRepository(session).save(key, content)
+
+    async def load(self, key: str) -> bytes:
+        async with self._sessions() as session:
+            return await StoredFileRepository(session).load(key)

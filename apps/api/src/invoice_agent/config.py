@@ -1,7 +1,8 @@
-from pathlib import Path
-
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from invoice_agent.invoices.limits import UploadLimits
+from invoice_agent.storage.db import asyncpg_url
 
 LOCAL_DATABASE_URL = "postgresql+asyncpg://invoice:invoice@localhost:5433/invoice_agent"
 
@@ -11,16 +12,34 @@ class DatabaseSettings(BaseSettings):
 
     database_url: str = LOCAL_DATABASE_URL
 
+    @field_validator("database_url")
+    @classmethod
+    def use_asyncpg(cls, value: str) -> str:
+        return asyncpg_url(value)
+
 
 class Settings(DatabaseSettings):
     gemini_api_key: SecretStr
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_timeout_seconds: int = 90
-    storage_dir: Path = Path("storage/documents")
     max_upload_mb: int = 10
     worker_concurrency: int = 2
     worker_idle_seconds: float = 1.0
+    housekeeping_interval_seconds: float = 3600
+    cookie_secure: bool = True
+    allowed_origins: list[str] = ["http://localhost:3000", "http://localhost:8000"]
+    guest_upload_limit: int = 3
+    member_daily_upload_limit: int = 20
+    daily_upload_cap: int = 300
 
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def upload_limits(self) -> UploadLimits:
+        return UploadLimits(
+            guest_total=self.guest_upload_limit,
+            member_daily=self.member_daily_upload_limit,
+            daily_cap=self.daily_upload_cap,
+        )

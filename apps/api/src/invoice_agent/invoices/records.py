@@ -6,17 +6,19 @@ from typing import Any
 
 from invoice_agent.invoices.issues import Issue
 from invoice_agent.invoices.models import Currency, Invoice
-from invoice_agent.invoices.statuses import DocumentStatus
+from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
 
 
 @dataclass(frozen=True)
 class DocumentRecord:
     id: uuid.UUID
+    owner_id: uuid.UUID
     filename: str
     sha256: str
     size_bytes: int
     storage_key: str
     status: DocumentStatus
+    origin: DocumentOrigin
     attempts: int
     created_at: datetime
     processed_at: datetime | None = None
@@ -39,3 +41,23 @@ class InvoiceSummary:
     currency: Currency
     total: Decimal
     created_at: datetime
+
+
+@dataclass(frozen=True)
+class InvoiceHeadline:
+    invoice_number: str
+    supplier_name: str
+    currency: Currency
+    total: Decimal
+
+
+@dataclass(frozen=True)
+class DocumentSummary:
+    id: uuid.UUID
+    filename: str
+    status: DocumentStatus
+    origin: DocumentOrigin
+    created_at: datetime
+    processed_at: datetime | None
+    issue_count: int
+    invoice: InvoiceHeadline | None

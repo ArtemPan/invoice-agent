@@ -4,7 +4,7 @@ import httpx
 
 from invoice_agent.llm.fake import FakeReader
 from tests.api.conftest import ClientFactory
-from tests.api.support import upload, wait_until_processed
+from tests.api.support import sign_up, upload, wait_until_processed
 from tests.factories import invoice_payload
 
 PDF = b"%PDF-1.7 invoice INV-1042"
@@ -58,6 +58,7 @@ async def test_reports_unknown_and_malformed_document_ids(client: httpx.AsyncCli
 
 async def test_extracts_an_uploaded_invoice_in_the_background(make_client: ClientFactory) -> None:
     async with make_client(FakeReader(invoice_payload()), start_worker=True) as client:
+        await sign_up(client)
         document_id = (await client.post("/documents", files=upload(PDF))).json()["id"]
         body = await wait_until_processed(client, document_id)
 
@@ -65,3 +66,54 @@ async def test_extracts_an_uploaded_invoice_in_the_background(make_client: Clien
     invoice = body["invoice"]
     assert (invoice["invoice_number"], invoice["total"], invoice["currency"]) == ("INV-1042", "1440.00", "GBP")
     assert body["usage"] == {"input_tokens": 1000, "output_tokens": 200}
+
+
+async def test_lists_uploaded_documents_newest_first(client: httpx.AsyncClient) -> None:
+    for name in ("first", "second"):
+        await client.post("/documents", files=upload(f"%PDF-{name}".encode(), f"{name}.pdf"))
+
+    body = (await client.get("/documents")).json()
+
+    assert [item["filename"] for item in body["items"]] == ["second.pdf", "first.pdf"]
+    assert body["items"][0] | {"id": None, "created_at": None} == {
+        "id": None,
+        "filename": "second.pdf",
+        "status": "queued",
+        "origin": "upload",
+        "created_at": None,
+        "processed_at": None,
+        "issue_count": 0,
+        "invoice": None,
+    }
+
+
+async def test_serves_the_original_pdf_inline(client: httpx.AsyncClient) -> None:
+    document_id = (await client.post("/documents", files=upload(PDF, "Rechnung März.pdf"))).json()["id"]
+
+    response = await client.get(f"/documents/{document_id}/file")
+
+    assert response.status_code == 200
+    assert response.content == PDF
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"] == "inline; filename*=UTF-8''Rechnung%20M%C3%A4rz.pdf"
+
+
+async def test_stops_a_guest_after_the_allowance(make_client: ClientFactory) -> None:
+    async with make_client(guest_upload_limit=1) as client:
+        await client.post("/auth/guest")
+        await client.post("/documents", files=upload(b"%PDF-one"))
+
+        refused = await client.post("/documents", files=upload(b"%PDF-two"))
+
+    assert (refused.status_code, refused.json()["error"]["code"]) == (429, "upload_limit_reached")
+    assert "create an account" in refused.json()["error"]["message"]
+
+
+async def test_stops_everyone_at_the_daily_demo_cap(make_client: ClientFactory) -> None:
+    async with make_client(daily_upload_cap=1) as client:
+        await sign_up(client)
+        await client.post("/documents", files=upload(b"%PDF-one"))
+
+        refused = await client.post("/documents", files=upload(b"%PDF-two"))
+
+    assert (refused.status_code, refused.json()["error"]["code"]) == (429, "demo_limit_reached")

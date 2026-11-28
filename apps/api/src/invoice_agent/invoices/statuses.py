@@ -14,3 +14,8 @@ class DocumentStatus(StrEnum):
     NEEDS_REVIEW = "needs_review"
     REJECTED = "rejected"
     FAILED = "failed"
+
+
+class DocumentOrigin(StrEnum):
+    UPLOAD = "upload"
+    SAMPLE = "sample"

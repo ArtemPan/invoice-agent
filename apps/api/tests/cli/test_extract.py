@@ -4,9 +4,11 @@ from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from typer.testing import CliRunner
 
+from invoice_agent.accounts.users import CLI_USER_ID, SHOWCASE_USER_ID
 from invoice_agent.cli.extract import extract_all, results_table
 from invoice_agent.cli.main import app
 from invoice_agent.cli.runtime import open_runtime
+from invoice_agent.cli.showcase import SHOWCASE_SAMPLES, seed
 from invoice_agent.config import Settings
 from invoice_agent.extraction.schema import ReadPayload
 from invoice_agent.invoices.statuses import DocumentKind, DocumentStatus
@@ -15,10 +17,8 @@ from tests.conftest import TEST_DATABASE_URL
 from tests.factories import invoice_payload
 
 
-def settings(tmp_path: Path) -> Settings:
-    return Settings(
-        gemini_api_key=SecretStr("unused"), database_url=TEST_DATABASE_URL, storage_dir=tmp_path / "storage"
-    )
+def settings() -> Settings:
+    return Settings(gemini_api_key=SecretStr("unused"), database_url=TEST_DATABASE_URL)
 
 
 async def test_extracts_every_pdf_in_a_folder(
@@ -31,13 +31,14 @@ async def test_extracts_every_pdf_in_a_folder(
     (inbox / "notes.txt").write_text("ignored")
     reader = FakeReader(invoice_payload(), ReadPayload(kind=DocumentKind.OTHER))
 
-    async with open_runtime(settings(tmp_path), reader) as runtime:
+    async with open_runtime(settings(), reader) as runtime:
         records = await extract_all(inbox, runtime)
 
     assert [(record.filename, record.status) for record in records] == [
         ("a-invoice.pdf", DocumentStatus.VALID),
         ("b-newsletter.pdf", DocumentStatus.REJECTED),
     ]
+    assert {record.owner_id for record in records} == {CLI_USER_ID}
     assert results_table(records).row_count == 2
 
 
@@ -46,7 +47,7 @@ async def test_does_not_read_a_file_twice(tmp_path: Path, committed_sessions: as
     pdf.write_bytes(b"%PDF-invoice")
     reader = FakeReader(invoice_payload())
 
-    async with open_runtime(settings(tmp_path), reader) as runtime:
+    async with open_runtime(settings(), reader) as runtime:
         first = await extract_all(pdf, runtime)
         second = await extract_all(pdf, runtime)
 
@@ -59,3 +60,18 @@ def test_explains_a_missing_path() -> None:
 
     assert result.exit_code == 2
     assert "does not exist" in result.output
+
+
+async def test_seeds_the_showcase_once(tmp_path: Path, committed_sessions: async_sessionmaker[AsyncSession]) -> None:
+    for sample in SHOWCASE_SAMPLES:
+        (tmp_path / f"{sample}.pdf").write_bytes(f"%PDF-{sample}".encode())
+    reader = FakeReader(*[invoice_payload() for _ in SHOWCASE_SAMPLES])
+
+    async with open_runtime(settings(), reader) as runtime:
+        first = await seed(tmp_path, runtime)
+        again = await seed(tmp_path, runtime)
+
+    assert [record.filename for record in first] == [f"{sample}.pdf" for sample in SHOWCASE_SAMPLES]
+    assert {record.owner_id for record in first} == {SHOWCASE_USER_ID}
+    assert first == again
+    assert len(reader.calls) == len(SHOWCASE_SAMPLES)

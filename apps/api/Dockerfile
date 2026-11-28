@@ -17,17 +17,15 @@ RUN uv sync --frozen --no-dev --package invoice-agent --no-editable
 
 FROM python:3.15-slim
 
-RUN useradd --create-home --uid 1000 app \
-    && mkdir -p /app/storage/documents \
-    && chown -R app /app/storage
+RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
 COPY --from=build /app/.venv /app/.venv
 COPY apps/api/alembic.ini apps/api/alembic.ini
 COPY apps/api/migrations apps/api/migrations
 
-ENV PATH="/app/.venv/bin:$PATH" STORAGE_DIR=/app/storage/documents PYTHONUNBUFFERED=1
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER app
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic -c apps/api/alembic.ini upgrade head && uvicorn invoice_agent.api.app:create_app --factory --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic -c apps/api/alembic.ini upgrade head && uvicorn invoice_agent.api.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

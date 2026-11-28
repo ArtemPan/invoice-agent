@@ -1,9 +1,13 @@
 import uuid
+from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, Response, UploadFile, status
+from fastapi import APIRouter, Query, Response, UploadFile, status
 
 from invoice_agent.api.dependencies import DocumentServiceDep
-from invoice_agent.api.schemas import DocumentOut
+from invoice_agent.api.paging import decode_cursor
+from invoice_agent.api.schemas import DocumentListOut, DocumentOut
+from invoice_agent.invoices.statuses import DocumentStatus
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -17,6 +21,34 @@ async def submit_document(file: UploadFile, response: Response, service: Documen
     return DocumentOut.from_record(submission.document)
 
 
+@router.get("")
+async def list_documents(
+    service: DocumentServiceDep,
+    status_filter: Annotated[DocumentStatus | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    cursor: str | None = None,
+) -> DocumentListOut:
+    page = await service.list_documents(status=status_filter, limit=limit, cursor=decode_cursor(cursor))
+    return DocumentListOut.from_page(page)
+
+
 @router.get("/{document_id}")
 async def get_document(document_id: uuid.UUID, service: DocumentServiceDep) -> DocumentOut:
     return DocumentOut.from_record(await service.get(document_id))
+
+
+@router.get(
+    "/{document_id}/file",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}, "description": "The uploaded PDF"}},
+)
+async def get_document_file(document_id: uuid.UUID, service: DocumentServiceDep) -> Response:
+    pdf = await service.load_pdf(document_id)
+    return Response(
+        pdf.content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"inline; filename*=UTF-8''{quote(pdf.filename)}",
+            "Cache-Control": "private, max-age=3600",
+        },
+    )

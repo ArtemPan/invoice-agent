@@ -2,7 +2,7 @@
 .venv
 .env
 .notes
-storage
+apps/web
 data
 docs
 **/__pycache__

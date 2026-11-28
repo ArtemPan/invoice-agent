@@ -18,3 +18,12 @@ class FileTooLarge(DocumentError):
 class DocumentNotFound(DocumentError):
     def __init__(self, document_id: uuid.UUID) -> None:
         super().__init__(f"document {document_id} does not exist")
+
+
+class UploadLimitReached(DocumentError):
+    pass
+
+
+class DemoLimitReached(DocumentError):
+    def __init__(self) -> None:
+        super().__init__("the demo has processed its share of documents for today, please come back tomorrow")
