@@ -25,6 +25,10 @@ def response(text: str) -> types.GenerateContentResponse:
     )
 
 
+def parts_sent(models: StubModels) -> list[types.Part]:
+    return models.requests[0][0].parts or []
+
+
 def quota_error() -> errors.ClientError:
     return errors.ClientError(429, {"error": {"code": 429, "message": "Resource exhausted"}})
 
@@ -32,13 +36,13 @@ def quota_error() -> errors.ClientError:
 class StubModels:
     def __init__(self, *outcomes: types.GenerateContentResponse | Exception) -> None:
         self._outcomes = deque(outcomes)
-        self.requests: list[list[types.Part | str]] = []
+        self.requests: list[list[types.Content]] = []
 
     async def generate_content(
         self,
         *,
         model: str,
-        contents: list[types.Part | str],
+        contents: list[types.Content],
         config: types.GenerateContentConfig | None = None,
     ) -> types.GenerateContentResponse:
         self.requests.append(contents)
@@ -60,7 +64,7 @@ async def test_parses_the_structured_answer_and_counts_tokens() -> None:
     assert result.payload == invoice_payload()
     assert result.model_version == "gemini-test-001"
     assert result.usage == TokenUsage(input_tokens=1800, output_tokens=500)
-    assert len(models.requests[0]) == 1
+    assert len(parts_sent(models)) == 1
 
 
 async def test_sends_previous_answer_and_problems_when_repairing() -> None:
@@ -70,8 +74,8 @@ async def test_sends_previous_answer_and_problems_when_repairing() -> None:
 
     await reader(models).read(DOCUMENT, feedback)
 
-    instruction = models.requests[0][1]
-    assert isinstance(instruction, str)
+    instruction = parts_sent(models)[1].text
+    assert instruction is not None
     assert "- total: subtotal plus tax is 1440.00, the invoice says 1400.00" in instruction
     assert '"total": "1400.00"' in instruction
 

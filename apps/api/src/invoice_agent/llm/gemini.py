@@ -20,7 +20,7 @@ class GenerativeModels(Protocol):
         self,
         *,
         model: str,
-        contents: list[types.Part | str],
+        contents: list[types.Content],
         config: types.GenerateContentConfig | None = None,
     ) -> types.GenerateContentResponse: ...
 
@@ -38,9 +38,10 @@ class GeminiReader:
         )
 
     async def read(self, document: Document, feedback: Feedback | None = None) -> ReadResult:
-        contents: list[types.Part | str] = [types.Part.from_bytes(data=document.content, mime_type="application/pdf")]
+        parts = [types.Part.from_bytes(data=document.content, mime_type="application/pdf")]
         if feedback is not None:
-            contents.append(_repair_instruction(feedback))
+            parts.append(types.Part.from_text(text=_repair_instruction(feedback)))
+        contents = [types.Content(role="user", parts=parts)]
 
         try:
             response = await with_retry(
