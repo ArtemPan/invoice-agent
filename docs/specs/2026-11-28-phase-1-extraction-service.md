@@ -137,13 +137,14 @@ Each rule is a pure function in its own module under `invoices/rules/`, taking a
 
 | Rule | Check | Severity |
 | --- | --- | --- |
-| `required_fields` | invoice number, supplier name and total are present | error |
 | `line_amounts` | quantity multiplied by unit price equals line amount | error |
 | `subtotal` | sum of line amounts equals subtotal | error |
 | `tax` | tax computed from line rates equals tax total, when rates are present | error |
 | `total` | subtotal plus tax total equals total | error |
 | `dates` | due date is not before issue date | error |
 | `dates` | issue date is not in the future | warning |
+
+Required fields (invoice number, supplier name, at least one line, the amounts) are enforced by the `Invoice` model itself; when the model output lacks them, `normalise` reports `missing_field` issues instead of building an invoice. The rules only check arithmetic and dates. Tax is accepted when it matches either rounding per line or rounding once for the invoice, since suppliers use both.
 
 Arithmetic uses `Decimal` with `ROUND_HALF_UP` to two places. A difference of up to 0.01 in the invoice currency passes.
 

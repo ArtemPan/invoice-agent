@@ -38,7 +38,7 @@ class Invoice(DomainModel):
     purchase_order: str | None = None
     supplier: Party
     customer: Party
-    line_items: tuple[LineItem, ...]
+    line_items: tuple[LineItem, ...] = Field(min_length=1)
     subtotal: Decimal
     tax_total: Decimal
     total: Decimal

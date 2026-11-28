@@ -58,3 +58,8 @@ def test_invoice_cannot_be_changed_after_creation() -> None:
 def test_party_needs_a_name() -> None:
     with pytest.raises(ValidationError):
         Party(name="")
+
+
+def test_invoice_needs_at_least_one_line() -> None:
+    with pytest.raises(ValidationError):
+        make_invoice(line_items=())
