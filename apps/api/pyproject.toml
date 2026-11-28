@@ -15,8 +15,12 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "python-multipart>=0.0.34",
     "sqlalchemy[asyncio]>=2.1.9",
+    "typer>=0.29.3",
     "uvicorn[standard]>=0.55.0",
 ]
+
+[project.scripts]
+invoice-agent = "invoice_agent.cli.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
