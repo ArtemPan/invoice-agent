@@ -1,4 +1,4 @@
-.PHONY: install db up down migrate revision run samples lint format typecheck test check
+.PHONY: install db up down migrate revision run samples eval lint format typecheck test check
 
 install:
 	uv sync
