@@ -1,0 +1,2 @@
+class ReaderUnavailable(Exception):
+    pass
