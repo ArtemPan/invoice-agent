@@ -1,6 +1,6 @@
 from collections import deque
 
-import httpx
+import httpx2
 import pytest
 from google.genai import errors, types
 
@@ -97,7 +97,7 @@ async def test_reports_the_model_as_unavailable_after_three_failures() -> None:
 
 
 async def test_reports_network_failures_as_unavailable() -> None:
-    timeout = httpx.ReadTimeout("timed out")
+    timeout = httpx2.ReadTimeout("timed out")
     models = StubModels(timeout, timeout, timeout)
 
     with pytest.raises(ReaderUnavailable, match="ReadTimeout"):

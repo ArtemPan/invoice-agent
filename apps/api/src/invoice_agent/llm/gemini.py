@@ -1,6 +1,6 @@
 from typing import Protocol
 
-import httpx
+import httpx2
 from google import genai
 from google.genai import errors, types
 
@@ -51,7 +51,7 @@ class GeminiReader:
             )
         except errors.APIError as error:
             raise ReaderUnavailable(f"Gemini returned {error.code}: {error.message}") from error
-        except httpx.TransportError as error:
+        except httpx2.TransportError as error:
             raise ReaderUnavailable(f"Gemini could not be reached: {type(error).__name__}") from error
 
         return ReadResult(
@@ -75,7 +75,7 @@ def _repair_instruction(feedback: Feedback) -> str:
 
 
 def _is_retryable(error: Exception) -> bool:
-    if isinstance(error, httpx.TransportError):
+    if isinstance(error, httpx2.TransportError):
         return True
     return isinstance(error, errors.APIError) and error.code in RETRYABLE_STATUS_CODES
 
