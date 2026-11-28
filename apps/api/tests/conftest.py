@@ -7,7 +7,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import make_url, text
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from invoice_agent.storage.db import create_engine
 
@@ -53,3 +53,10 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
         yield session
         await session.close()
         await transaction.rollback()
+
+
+@pytest.fixture
+async def committed_sessions(engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE documents CASCADE"))

@@ -1,0 +1,116 @@
+from invoice_agent.invoices.issues import Issue
+from invoice_agent.invoices.models import Currency, Invoice, LineItem, Party
+from invoice_agent.invoices.records import DocumentRecord, InvoiceSummary
+from invoice_agent.storage.tables import DocumentRow, InvoiceRow, IssueRow, LineItemRow
+
+
+def invoice_to_row(invoice: Invoice) -> InvoiceRow:
+    return InvoiceRow(
+        invoice_number=invoice.invoice_number,
+        issue_date=invoice.issue_date,
+        due_date=invoice.due_date,
+        currency=invoice.currency.value,
+        purchase_order=invoice.purchase_order,
+        supplier_name=invoice.supplier.name,
+        supplier_address=invoice.supplier.address,
+        supplier_tax_id=invoice.supplier.tax_id,
+        supplier_email=invoice.supplier.email,
+        customer_name=invoice.customer.name,
+        customer_address=invoice.customer.address,
+        customer_tax_id=invoice.customer.tax_id,
+        customer_email=invoice.customer.email,
+        subtotal=invoice.subtotal,
+        tax_total=invoice.tax_total,
+        total=invoice.total,
+        line_items=[line_item_to_row(line, position) for position, line in enumerate(invoice.line_items)],
+    )
+
+
+def line_item_to_row(line: LineItem, position: int) -> LineItemRow:
+    return LineItemRow(
+        position=position,
+        description=line.description,
+        quantity=line.quantity,
+        unit_price=line.unit_price,
+        amount=line.amount,
+        tax_rate=line.tax_rate,
+    )
+
+
+def issue_to_row(issue: Issue, position: int) -> IssueRow:
+    return IssueRow(
+        position=position, code=issue.code, severity=issue.severity, field=issue.field, message=issue.message
+    )
+
+
+def invoice_from_row(row: InvoiceRow) -> Invoice:
+    return Invoice(
+        invoice_number=row.invoice_number,
+        issue_date=row.issue_date,
+        due_date=row.due_date,
+        currency=Currency(row.currency),
+        purchase_order=row.purchase_order,
+        supplier=Party(
+            name=row.supplier_name,
+            address=row.supplier_address,
+            tax_id=row.supplier_tax_id,
+            email=row.supplier_email,
+        ),
+        customer=Party(
+            name=row.customer_name,
+            address=row.customer_address,
+            tax_id=row.customer_tax_id,
+            email=row.customer_email,
+        ),
+        line_items=tuple(
+            LineItem(
+                description=line.description,
+                quantity=line.quantity,
+                unit_price=line.unit_price,
+                amount=line.amount,
+                tax_rate=line.tax_rate,
+            )
+            for line in row.line_items
+        ),
+        subtotal=row.subtotal,
+        tax_total=row.tax_total,
+        total=row.total,
+    )
+
+
+def issue_from_row(row: IssueRow) -> Issue:
+    return Issue(code=row.code, severity=row.severity, field=row.field, message=row.message)
+
+
+def document_from_row(row: DocumentRow) -> DocumentRecord:
+    return DocumentRecord(
+        id=row.id,
+        filename=row.filename,
+        sha256=row.sha256,
+        size_bytes=row.size_bytes,
+        storage_key=row.storage_key,
+        status=row.status,
+        attempts=row.attempts,
+        created_at=row.created_at,
+        processed_at=row.processed_at,
+        error=row.error,
+        model_version=row.model_version,
+        input_tokens=row.input_tokens,
+        output_tokens=row.output_tokens,
+        raw_output=row.raw_output,
+        issues=tuple(issue_from_row(issue) for issue in row.issues),
+        invoice=invoice_from_row(row.invoice) if row.invoice is not None else None,
+    )
+
+
+def summary_from_rows(document: DocumentRow, invoice: InvoiceRow) -> InvoiceSummary:
+    return InvoiceSummary(
+        document_id=document.id,
+        status=document.status,
+        invoice_number=invoice.invoice_number,
+        supplier_name=invoice.supplier_name,
+        issue_date=invoice.issue_date,
+        currency=Currency(invoice.currency),
+        total=invoice.total,
+        created_at=document.created_at,
+    )
