@@ -14,11 +14,12 @@ from invoice_agent.extraction.schema import ReadPayload
 from invoice_agent.invoices.statuses import DocumentKind, DocumentStatus
 from invoice_agent.llm.fake import FakeReader
 from tests.conftest import TEST_DATABASE_URL
+from tests.doubles import IsolatedSettings
 from tests.factories import invoice_payload
 
 
 def settings() -> Settings:
-    return Settings(gemini_api_key=SecretStr("unused"), database_url=TEST_DATABASE_URL)
+    return IsolatedSettings(gemini_api_key=SecretStr("unused"), database_url=TEST_DATABASE_URL)
 
 
 async def test_extracts_every_pdf_in_a_folder(

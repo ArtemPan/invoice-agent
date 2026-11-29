@@ -32,6 +32,6 @@ class FakeMailbox:
     async def collect(self, limit: int) -> list[RawMail]:
         return self.waiting[:limit]
 
-    async def discard(self, uids: Sequence[str]) -> None:
-        self.discarded.extend(uids)
-        self.waiting = [mail for mail in self.waiting if mail.uid not in uids]
+    async def discard(self, mails: Sequence[RawMail]) -> None:
+        self.discarded.extend(mail.uid for mail in mails)
+        self.waiting = [mail for mail in self.waiting if mail not in mails]

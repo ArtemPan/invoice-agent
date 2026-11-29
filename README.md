@@ -21,6 +21,7 @@ Part of a larger accounts payable assistant: mailbox ingestion, price change ale
 - **Never loses money to floats.** Amounts are strings in the model's schema, `Decimal` in the code and `NUMERIC` in the database.
 - **Queues work safely.** Uploads return straight away; a worker claims documents with `SELECT ... FOR UPDATE SKIP LOCKED`, so several instances never process the same file, and interrupted work goes back to the queue on restart.
 - **Shows its work.** The web app draws the PDF beside the extracted fields and highlights the exact value a rule disagreed with, for example the third line's amount or the total.
+- **Takes invoices by email.** Every user gets a personal address on one shared Gmail inbox, such as `invoice.agent.artem+k7f2m9q4xz@gmail.com`. Forwarded PDFs are queued like uploads, and the page shows what arrived and what happened to it.
 - **Remembers what came before.** An invoice number already received from the same supplier is flagged as a possible duplicate, and an item that costs 5% or more than on the supplier's previous invoice is flagged as a price increase. A prices page lists every change.
 - **Lets a person finish the job.** Every field and line can be corrected in the browser and is checked again on save; invoices that pass can be approved and exported to CSV, one row per line.
 - **Runs as a public demo for free.** Guests start with seven worked examples and three uploads; members sign in with email and password. Per-user and app-wide daily limits keep visitors from using up the Gemini free quota.
@@ -110,6 +111,8 @@ Or run the API on your machine instead of Docker: `make db migrate run` (API doc
 | `PUT /documents/{id}/invoice` | save a corrected invoice; the rules run again and the status follows |
 | `POST /documents/{id}/approve` | approve an invoice with no errors; warnings such as a price increase can be approved anyway |
 | `GET /invoices` | the user's invoices, filter by `status` and `supplier` |
+| `GET /inbox` | the user's email address and the last messages received |
+| `POST /inbox/check` | read the mailbox now instead of waiting for the next minute |
 | `GET /prices/changes` | every unit price that changed between two invoices from one supplier |
 | `GET /invoices/export.csv` | the user's invoices as CSV, one row per line, filter by `status` |
 | `GET /health` | database check, no session needed |
@@ -133,8 +136,9 @@ Everything runs on free tiers ([decision 7](docs/decisions/0007-free-hosting-and
 
 1. **Neon:** create a project in AWS Frankfurt (the API runs there too) and copy the direct (not pooled) connection string. The API converts the `postgresql://...?sslmode=require` form for asyncpg itself.
 2. **Render:** create a Blueprint from this repository. `render.yaml` describes the service; fill in `DATABASE_URL`, `GEMINI_API_KEY` and `ALLOWED_ORIGINS` (a JSON list with the web app's address, for example `["https://invoice-agent.vercel.app"]`). Migrations run when the container starts.
-3. **Showcase:** run `DATABASE_URL=<neon url> make showcase` once from your machine.
-4. **Vercel:** import the repository with `apps/web` as the root directory and set `API_URL` to the Render address.
+3. **Showcase:** run `DATABASE_URL=<neon url> uv run invoice-agent seed-showcase --replace` once from your machine.
+4. **Mail (optional):** create a Gmail account, turn on two-step verification, create an app password and set `MAILBOX_ADDRESS` and `IMAP_PASSWORD` on Render. Without them the mail feature stays off.
+5. **Vercel:** import the repository with `apps/web` as the root directory and set `API_URL` to the Render address.
 
 Render's free service sleeps after 15 minutes without traffic; the landing page says so while it wakes up.
 
@@ -147,7 +151,8 @@ apps/api/src/invoice_agent/
   extraction/     model output schema, normalisation, LangGraph nodes and routing
   llm/            reader protocol, Gemini reader, retries, throttling, prompts
   storage/        SQLAlchemy tables, repositories, files in Postgres, pagination
-  maintenance/    hourly clean-up of expired guests, sessions and unused files
+  mail/           shared inbox: addresses, parsing, IMAP, turning mail into uploads
+  maintenance/    hourly clean-up of expired guests, sessions, unused files and old mail
   api/            FastAPI app, routes, schemas, cookies, origin check, error handling
   cli/            extract, evaluate, seed-showcase and openapi commands
   evaluation/     ground truth, field comparison, metrics, report
@@ -171,6 +176,7 @@ docs/             specs, decisions, evaluation reports
 5. [One read per document, one repair at most](docs/decisions/0005-single-read-with-repair.md)
 6. [Cookie sessions behind a same-site proxy](docs/decisions/0006-cookie-sessions-behind-a-same-site-proxy.md)
 7. [Free hosting, with files in Postgres](docs/decisions/0007-free-hosting-and-files-in-postgres.md)
+8. [Mail through one Gmail inbox with plus addresses](docs/decisions/0008-mail-through-one-gmail-inbox.md)
 
 ## Tests
 
@@ -198,7 +204,7 @@ Web: unit tests for formatting money without floats, issue highlighting, the upl
 
 ## Roadmap
 
-- **Phase 2:** duplicates and price changes are in; still to come are reading invoices from a mailbox and pausing the graph for human approval.
+- **Phase 2:** mailbox ingestion, duplicates and price changes are in; pausing the graph for human approval is still to come.
 - **Phase 3:** corrections fed back into the evaluation set, approval rules per supplier and amount, password reset.
 - **Phase 4:** chat over invoice data through predefined tool calls rather than free-form SQL.
 

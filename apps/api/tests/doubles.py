@@ -1,6 +1,8 @@
 from argon2 import PasswordHasher
+from pydantic_settings import SettingsConfigDict
 
 from invoice_agent.accounts.passwords import Passwords
+from invoice_agent.config import Settings
 
 
 class MemoryFileStore:
@@ -19,3 +21,7 @@ class MemoryFileStore:
 
 def fast_passwords() -> Passwords:
     return Passwords(PasswordHasher(time_cost=1, memory_cost=8, parallelism=1))
+
+
+class IsolatedSettings(Settings):
+    model_config = SettingsConfigDict(env_file=None, extra="ignore")

@@ -8,12 +8,11 @@ from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from invoice_agent.api.app import create_app
-from invoice_agent.config import Settings
 from invoice_agent.llm.fake import FakeReader
 from invoice_agent.mail.mailbox import Mailbox
 from tests.api.support import sign_up
 from tests.conftest import TEST_DATABASE_URL
-from tests.doubles import fast_passwords
+from tests.doubles import IsolatedSettings, fast_passwords
 
 type ClientFactory = Callable[..., AbstractAsyncContextManager[httpx.AsyncClient]]
 
@@ -28,17 +27,15 @@ def make_client(committed_sessions: async_sessionmaker[AsyncSession]) -> ClientF
         mailbox: Mailbox | None = None,
         **overrides: Any,
     ) -> AsyncGenerator[httpx.AsyncClient]:
-        settings = Settings.model_validate(
-            {
-                "gemini_api_key": SecretStr("unused"),
-                "database_url": TEST_DATABASE_URL,
-                "max_upload_mb": 1,
-                "worker_concurrency": 1,
-                "worker_idle_seconds": 0.05,
-                "cookie_secure": False,
-            }
-            | overrides
-        )
+        values: dict[str, Any] = {
+            "gemini_api_key": SecretStr("unused"),
+            "database_url": TEST_DATABASE_URL,
+            "max_upload_mb": 1,
+            "worker_concurrency": 1,
+            "worker_idle_seconds": 0.05,
+            "cookie_secure": False,
+        }
+        settings = IsolatedSettings.model_validate(values | overrides)
         app = create_app(
             settings,
             reader=reader or FakeReader(),
