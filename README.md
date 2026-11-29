@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/ArtemPan/invoice-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/ArtemPan/invoice-agent/actions/workflows/ci.yml)
 
+**Live demo: [invoice-agent-jet.vercel.app](https://invoice-agent-jet.vercel.app)**. Try it as a guest, no sign-up needed. The server runs on a free plan and sleeps when idle, so the first visit can take up to a minute.
+
 Reads supplier invoices from PDF with an LLM, checks every number with plain rules, asks the model to look again when something does not add up, and stores the result in Postgres. Accuracy is measured on a generated test set with exact answers, so the numbers below are measured, not claimed.
 
 A web app shows each document next to what was read from it, with the values that failed a check highlighted. Visitors can try it as a guest in one click.
@@ -162,6 +164,7 @@ make db
 make check        # Ruff, Pyright in strict mode, pytest
 make web-check    # ESLint, TypeScript, Vitest
 cd apps/web && pnpm e2e   # Playwright, against the local stack with the showcase seeded
+BASE_URL=https://invoice-agent-jet.vercel.app pnpm e2e   # the same journey against the live demo
 ```
 
 API: 196 tests (plus 44 for the test set generator). Rules, parsing and scoring are tested as pure functions; the graph runs against a fake reader; repositories, the queue, accounts and the API run against a real Postgres database, each test inside a transaction that is rolled back. Concurrency is tested for real: two workers never claim one document, two simultaneous uploads of one file create one record, and the command line waits for the worker instead of processing a document twice. Access is tested from the outside: one user cannot read, list or download another user's documents. No test calls Gemini.
