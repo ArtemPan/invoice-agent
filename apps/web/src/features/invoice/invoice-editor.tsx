@@ -200,9 +200,9 @@ export function InvoiceEditor({
             return (
               <div
                 key={index}
-                className="grid grid-cols-2 items-end gap-3 px-5 py-3 sm:grid-cols-[1fr_5rem_7rem_5rem_8rem_auto]"
+                className="grid grid-cols-2 items-end gap-3 px-5 py-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]"
               >
-                <div className="col-span-2 sm:col-span-1">{lineField("description", `Line ${index + 1}`, false)}</div>
+                <div className="col-span-2 sm:col-span-5">{lineField("description", `Line ${index + 1}`, false)}</div>
                 {lineField("quantity", "Qty")}
                 {lineField("unit_price", "Unit price")}
                 {lineField("tax_rate", "Tax %")}
