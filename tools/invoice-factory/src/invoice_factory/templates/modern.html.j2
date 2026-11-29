@@ -32,7 +32,8 @@
   {% include "_lines.html.j2" %}
   <div class="totals">
     <div><span>Net amount</span><span>{{ money(inv.subtotal) }}</span></div>
-    <div><span>{{ tax_label }}{% if not line_rates %} {{ rate(tax_rate) }}{% endif %}</span><span>{{ money(inv.tax_total) }}</span></div>
+{% if inv.discount %}    <div><span>Discount</span><span>-{{ money(inv.discount) }}</span></div>
+{% endif %}    <div><span>{{ tax_label }}{% if not line_rates %} {{ rate(tax_rate) }}{% endif %}</span><span>{{ money(inv.tax_total) }}</span></div>
     <div class="grand"><span>Total</span><span>{{ money(inv.total) }}</span></div>
   </div>
 </main>

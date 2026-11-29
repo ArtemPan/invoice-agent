@@ -1,0 +1,63 @@
+{
+  "sample_id": "041",
+  "file": "041.pdf",
+  "category": "regular",
+  "template": "classic",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "H08708",
+    "issue_date": "2026-10-18",
+    "due_date": "2026-11-17",
+    "currency": "GBP",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Anderson Inc",
+      "address": "245 Carol Well, Fishermouth, E2 0LE",
+      "tax_id": "GB 531 8886 56",
+      "email": "accounts@andersoninc.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Standing desk, 140 x 70 cm",
+        "quantity": "2",
+        "unit_price": "505.64",
+        "amount": "1011.28",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "9",
+        "unit_price": "85.89",
+        "amount": "773.01",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Monitor arm, dual",
+        "quantity": "7",
+        "unit_price": "64.51",
+        "amount": "451.57",
+        "tax_rate": "20"
+      },
+      {
+        "description": "A4 copier paper, box of 5 reams",
+        "quantity": "1",
+        "unit_price": "27.59",
+        "amount": "27.59",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "2263.45",
+    "discount": "226.35",
+    "tax_rate": null,
+    "tax_total": "407.42",
+    "total": "2444.52"
+  }
+}

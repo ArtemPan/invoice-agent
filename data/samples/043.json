@@ -1,0 +1,63 @@
+{
+  "sample_id": "043",
+  "file": "043.pdf",
+  "category": "regular",
+  "template": "minimal",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "INV-2026-4886",
+    "issue_date": "2026-10-03",
+    "due_date": "2026-11-17",
+    "currency": "EUR",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Schwital KGaA",
+      "address": "Margaretha-Gröttner-Straße 51, 31032 Gerolzhofen",
+      "tax_id": "DE704504487",
+      "email": "accounts@schwitalkgaa.example"
+    },
+    "customer": {
+      "name": "Lumen Health B.V.",
+      "address": "Keizersgracht 210, 1016 DZ Amsterdam, Netherlands",
+      "tax_id": "NL861204973B01",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Business cards, matt laminated",
+        "quantity": "1876",
+        "unit_price": "0.04",
+        "amount": "75.04",
+        "tax_rate": null
+      },
+      {
+        "description": "A5 flyers, 350gsm, double sided",
+        "quantity": "4593",
+        "unit_price": "0.1",
+        "amount": "459.30",
+        "tax_rate": null
+      },
+      {
+        "description": "A1 poster, satin",
+        "quantity": "22",
+        "unit_price": "10.28",
+        "amount": "226.16",
+        "tax_rate": null
+      },
+      {
+        "description": "Presentation folders with pocket",
+        "quantity": "400",
+        "unit_price": "1.02",
+        "amount": "408.00",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "1168.50",
+    "discount": "175.28",
+    "tax_rate": "19",
+    "tax_total": "188.71",
+    "total": "1181.93"
+  }
+}

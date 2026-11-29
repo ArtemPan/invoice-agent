@@ -30,7 +30,8 @@ def inflate_subtotal(generated: GeneratedInvoice) -> GeneratedInvoice:
     invoice = generated.invoice
     subtotal = invoice.subtotal + Decimal("100.00")
     return replace(
-        generated, invoice=invoice.model_copy(update={"subtotal": subtotal, "total": subtotal + invoice.tax_total})
+        generated,
+        invoice=invoice.model_copy(update={"subtotal": subtotal, "total": invoice.total + Decimal("100.00")}),
     )
 
 
@@ -38,7 +39,8 @@ def wrong_tax(generated: GeneratedInvoice) -> GeneratedInvoice:
     invoice = generated.invoice
     tax_total = invoice.tax_total + Decimal("5.00")
     return replace(
-        generated, invoice=invoice.model_copy(update={"tax_total": tax_total, "total": invoice.subtotal + tax_total})
+        generated,
+        invoice=invoice.model_copy(update={"tax_total": tax_total, "total": invoice.taxable_amount + tax_total}),
     )
 
 

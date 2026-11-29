@@ -37,7 +37,7 @@ def build_sample(sample_id: str, plan: SamplePlan, rng: random.Random, printer: 
         return non_invoice(sample_id, plan, rng, printer)
 
     line_rates = LINE_RATES_PRINTED[plan.template]
-    spec = InvoiceSpec(REGIONS[plan.region], plan.industry, plan.lines, line_rates, plan.shipping)
+    spec = InvoiceSpec(REGIONS[plan.region], plan.industry, plan.lines, line_rates, plan.shipping, plan.discount)
     generated = generate_invoice(rng, spec)
     expected_codes: tuple[str, ...] = ()
     if plan.breakage is not None:

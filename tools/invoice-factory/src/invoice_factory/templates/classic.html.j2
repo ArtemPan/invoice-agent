@@ -27,7 +27,8 @@
 {% include "_lines.html.j2" %}
 <table class="totals">
   <tr><td>Subtotal</td><td>{{ money(inv.subtotal) }}</td></tr>
-  <tr><td>{{ tax_label }}{% if not line_rates %} {{ rate(tax_rate) }}{% endif %}</td><td>{{ money(inv.tax_total) }}</td></tr>
+{% if inv.discount %}  <tr><td>Discount</td><td>-{{ money(inv.discount) }}</td></tr>
+{% endif %}  <tr><td>{{ tax_label }}{% if not line_rates %} {{ rate(tax_rate) }}{% endif %}</td><td>{{ money(inv.tax_total) }}</td></tr>
   <tr class="grand"><td>Total due</td><td>{{ money(inv.total) }}</td></tr>
 </table>
 <footer>{% if inv.due_date %}Please pay by {{ date(inv.due_date) }}.{% else %}Payment due on receipt.{% endif %} Thank you for your business.</footer>

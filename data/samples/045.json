@@ -1,0 +1,58 @@
+{
+  "sample_id": "045",
+  "file": "045.pdf",
+  "category": "broken",
+  "template": "uk_vat",
+  "expected_kind": "invoice",
+  "expected_status": "needs_review",
+  "expected_issue_codes": [
+    "total_mismatch"
+  ],
+  "invoice": {
+    "invoice_number": "INV-2026-7965",
+    "issue_date": "2026-11-14",
+    "due_date": null,
+    "currency": "GBP",
+    "purchase_order": "PO-44281",
+    "supplier": {
+      "name": "Wilkinson Group",
+      "address": "Flat 20p, John Loaf, Ritahaven, CT91 7WH",
+      "tax_id": "GB 335 2337 62",
+      "email": "accounts@wilkinsongroup.example"
+    },
+    "customer": {
+      "name": "Kestrel Robotics Inc.",
+      "address": "410 Mission Bay Blvd, San Francisco, CA 94158, USA",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Packing materials",
+        "quantity": "3",
+        "unit_price": "82.41",
+        "amount": "247.23",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Warehouse storage, per pallet per week",
+        "quantity": "44",
+        "unit_price": "6.58",
+        "amount": "289.52",
+        "tax_rate": "20"
+      },
+      {
+        "description": "Same-day courier",
+        "quantity": "2",
+        "unit_price": "29.16",
+        "amount": "58.32",
+        "tax_rate": "20"
+      }
+    ],
+    "subtotal": "595.07",
+    "discount": "59.51",
+    "tax_rate": null,
+    "tax_total": "107.11",
+    "total": "662.67"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "sample_id": "042",
+  "file": "042.pdf",
+  "category": "regular",
+  "template": "modern",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "1774/11/2026",
+    "issue_date": "2026-11-10",
+    "due_date": null,
+    "currency": "EUR",
+    "purchase_order": "PO-20864",
+    "supplier": {
+      "name": "Verhagen & Koster",
+      "address": "Sterreweg 320, 3930 SF, Kudelstaart",
+      "tax_id": "NL284416145B01",
+      "email": "accounts@verhagenkoster.example"
+    },
+    "customer": {
+      "name": "Harbour Analytics Ltd",
+      "address": "2 Dock Street, Bristol BS1 6QJ, United Kingdom",
+      "tax_id": null,
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Backend development",
+        "quantity": "13",
+        "unit_price": "108.83",
+        "amount": "1414.79",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Code review and QA",
+        "quantity": "2.5",
+        "unit_price": "55.83",
+        "amount": "139.58",
+        "tax_rate": "21"
+      },
+      {
+        "description": "Frontend development",
+        "quantity": "9.5",
+        "unit_price": "73.26",
+        "amount": "695.97",
+        "tax_rate": "21"
+      }
+    ],
+    "subtotal": "2250.34",
+    "discount": "112.52",
+    "tax_rate": null,
+    "tax_total": "448.95",
+    "total": "2586.77"
+  }
+}

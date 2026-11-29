@@ -17,7 +17,8 @@
 {% include "_lines.html.j2" %}
 <div class="sum">
   Net total {{ money(inv.subtotal) }}<br>
-  {{ tax_label }} {{ rate(tax_rate) }} {{ money(inv.tax_total) }}<br>
+{% if inv.discount %}  Discount -{{ money(inv.discount) }}<br>
+{% endif %}  {{ tax_label }} {{ rate(tax_rate) }} {{ money(inv.tax_total) }}<br>
   <strong>Amount due {{ money(inv.total) }}</strong>
 </div>
 </body></html>

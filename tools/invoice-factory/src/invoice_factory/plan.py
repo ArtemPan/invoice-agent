@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decimal import Decimal
 
 from invoice_agent.evaluation.ground_truth import SampleCategory
 
@@ -14,10 +15,21 @@ class SamplePlan:
     lines: int
     breakage: str | None = None
     shipping: bool = False
+    discount: Decimal | None = None
 
 
-def regular(template: str, region: str, industry: str, lines: int, *, shipping: bool = False) -> SamplePlan:
-    return SamplePlan(SampleCategory.REGULAR, template, region, industry, lines, shipping=shipping)
+def regular(
+    template: str, region: str, industry: str, lines: int, *, shipping: bool = False, discount: int | None = None
+) -> SamplePlan:
+    return SamplePlan(
+        SampleCategory.REGULAR,
+        template,
+        region,
+        industry,
+        lines,
+        shipping=shipping,
+        discount=Decimal(discount) if discount else None,
+    )
 
 
 PLAN: tuple[SamplePlan, ...] = (
@@ -61,4 +73,9 @@ PLAN: tuple[SamplePlan, ...] = (
     SamplePlan(SampleCategory.NON_INVOICE, "quote", "uk", "print", 3),
     SamplePlan(SampleCategory.NON_INVOICE, "credit_note", "ie", "office", 2),
     SamplePlan(SampleCategory.NON_INVOICE, "newsletter", "us", "catering", 2),
+    regular("classic", "uk", "office", 4, discount=10),
+    regular("modern", "nl", "it", 3, discount=5),
+    regular("minimal", "de", "print", 4, discount=15),
+    regular("us_bill_to", "us", "catering", 3, discount=10),
+    SamplePlan(SampleCategory.BROKEN, "uk_vat", "uk", "logistics", 3, breakage="total", discount=Decimal(10)),
 )

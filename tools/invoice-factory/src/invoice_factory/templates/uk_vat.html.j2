@@ -23,7 +23,8 @@
 {% include "_lines.html.j2" %}
 <table class="summary">
   <tr><td>Total excluding VAT</td><td>{{ money(inv.subtotal) }}</td></tr>
-  <tr><td>Total VAT</td><td>{{ money(inv.tax_total) }}</td></tr>
+{% if inv.discount %}  <tr><td>Discount</td><td>-{{ money(inv.discount) }}</td></tr>
+{% endif %}  <tr><td>Total VAT</td><td>{{ money(inv.tax_total) }}</td></tr>
   <tr class="grand"><td>Total including VAT</td><td>{{ money(inv.total) }}</td></tr>
 </table>
 <p style="margin-top:28px">Payment to {{ inv.supplier.name }}. Remittance advice to {{ inv.supplier.email }}.</p>

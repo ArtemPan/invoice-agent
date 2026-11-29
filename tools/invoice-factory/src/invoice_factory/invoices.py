@@ -22,6 +22,7 @@ class InvoiceSpec:
     line_count: int
     line_rates_printed: bool
     shipping: bool = False
+    discount_percent: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -54,20 +55,29 @@ def generate_invoice(rng: random.Random, spec: InvoiceSpec) -> GeneratedInvoice:
             customer=pick_customer(rng),
             line_items=tuple(lines),
             subtotal=Decimal(0),
+            tax_rate=None if spec.line_rates_printed else rate,
             tax_total=Decimal(0),
             total=Decimal(0),
         ),
         rate,
         rounding,
+        spec.discount_percent,
     )
     return GeneratedInvoice(invoice, rate, rounding, spec.line_rates_printed)
 
 
-def with_totals(invoice: Invoice, rate: Decimal, rounding: TaxRounding) -> Invoice:
+def with_totals(
+    invoice: Invoice, rate: Decimal, rounding: TaxRounding, discount_percent: Decimal | None = None
+) -> Invoice:
     amounts = [line.amount for line in invoice.line_items]
     subtotal = sum(amounts, start=Decimal(0))
-    tax_total = tax_for(amounts, rate, rounding)
-    return invoice.model_copy(update={"subtotal": subtotal, "tax_total": tax_total, "total": subtotal + tax_total})
+    discount = round_money(subtotal * discount_percent / 100) if discount_percent else None
+    taxable = subtotal - (discount or Decimal(0))
+    taxed_amounts = [amount * taxable / subtotal for amount in amounts] if discount else amounts
+    tax_total = tax_for(taxed_amounts, rate, rounding)
+    return invoice.model_copy(
+        update={"subtotal": subtotal, "discount": discount, "tax_total": tax_total, "total": taxable + tax_total}
+    )
 
 
 def make_line(rng: random.Random, item: CatalogueItem) -> LineItem:

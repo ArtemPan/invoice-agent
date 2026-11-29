@@ -237,6 +237,8 @@
       }
     ],
     "subtotal": "20366.50",
+    "discount": null,
+    "tax_rate": "6.25",
     "tax_total": "1272.91",
     "total": "21639.41"
   }

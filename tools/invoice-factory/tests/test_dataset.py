@@ -20,12 +20,12 @@ def samples() -> list[Sample]:
     return list(build_samples(2026, HtmlPrinter()))
 
 
-def test_builds_forty_samples_in_four_categories() -> None:
+def test_builds_forty_five_samples_in_four_categories() -> None:
     counts = Counter(sample.ground_truth.category for sample in samples())
 
     assert counts == {
-        SampleCategory.REGULAR: 30,
-        SampleCategory.BROKEN: 4,
+        SampleCategory.REGULAR: 34,
+        SampleCategory.BROKEN: 5,
         SampleCategory.SCANNED: 3,
         SampleCategory.NON_INVOICE: 3,
     }
@@ -64,3 +64,26 @@ def test_every_expected_party_detail_is_printed_on_the_document() -> None:
         for value in (invoice.supplier.email, invoice.supplier.tax_id, invoice.customer.tax_id):
             if value is not None:
                 assert value in html, (sample.ground_truth.sample_id, value)
+
+
+def test_discounts_are_printed_and_taken_off_before_tax() -> None:
+    discounted = [
+        sample for sample in samples() if sample.ground_truth.invoice and sample.ground_truth.invoice.discount
+    ]
+
+    assert [sample.ground_truth.sample_id for sample in discounted] == ["041", "042", "043", "044", "045"]
+    for sample in discounted:
+        invoice = sample.ground_truth.invoice
+        assert invoice is not None and invoice.discount is not None
+        assert b"Discount" in sample.pdf
+        if sample.ground_truth.category is SampleCategory.REGULAR:
+            assert invoice.total - invoice.tax_total == invoice.subtotal - invoice.discount
+
+
+def test_the_totals_rate_is_known_exactly_when_the_lines_show_none() -> None:
+    for sample in samples():
+        invoice = sample.ground_truth.invoice
+        if invoice is None:
+            continue
+        line_rates = {line.tax_rate for line in invoice.line_items}
+        assert (invoice.tax_rate is None) == (line_rates != {None})

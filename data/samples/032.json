@@ -50,6 +50,8 @@
       }
     ],
     "subtotal": "1690.70",
+    "discount": null,
+    "tax_rate": null,
     "tax_total": "318.14",
     "total": "2008.84"
   }

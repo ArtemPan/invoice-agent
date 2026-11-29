@@ -198,5 +198,30 @@
     "sample_id": "040",
     "category": "non_invoice",
     "template": "newsletter"
+  },
+  {
+    "sample_id": "041",
+    "category": "regular",
+    "template": "classic"
+  },
+  {
+    "sample_id": "042",
+    "category": "regular",
+    "template": "modern"
+  },
+  {
+    "sample_id": "043",
+    "category": "regular",
+    "template": "minimal"
+  },
+  {
+    "sample_id": "044",
+    "category": "regular",
+    "template": "us_bill_to"
+  },
+  {
+    "sample_id": "045",
+    "category": "broken",
+    "template": "uk_vat"
   }
 ]

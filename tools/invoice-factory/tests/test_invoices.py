@@ -1,9 +1,11 @@
 import random
 from datetime import date
+from decimal import Decimal
 from itertools import product
 
 import pytest
 
+from invoice_agent.invoices.money import round_money
 from invoice_agent.invoices.rules import validate
 from invoice_factory.catalogue import INDUSTRIES
 from invoice_factory.invoices import InvoiceSpec, generate_invoice
@@ -38,3 +40,13 @@ def test_lines_show_a_tax_rate_only_when_the_template_prints_it() -> None:
     assert {line.tax_rate for line in printed.invoice.line_items} == {printed.tax_rate}
     assert {line.tax_rate for line in hidden.invoice.line_items} == {None}
     assert hidden.invoice.tax_total > 0
+
+
+def test_a_discount_comes_off_the_subtotal_before_tax() -> None:
+    spec = InvoiceSpec(REGIONS["uk"], "office", 4, line_rates_printed=True, discount_percent=Decimal(10))
+
+    invoice = generate_invoice(random.Random(3), spec).invoice
+
+    assert invoice.discount == round_money(invoice.subtotal / 10)
+    assert invoice.total == invoice.taxable_amount + invoice.tax_total
+    assert validate(invoice, TODAY) == []

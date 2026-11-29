@@ -1,0 +1,56 @@
+{
+  "sample_id": "044",
+  "file": "044.pdf",
+  "category": "regular",
+  "template": "us_bill_to",
+  "expected_kind": "invoice",
+  "expected_status": "valid",
+  "expected_issue_codes": [],
+  "invoice": {
+    "invoice_number": "5927/10/2026",
+    "issue_date": "2026-10-30",
+    "due_date": "2026-12-14",
+    "currency": "USD",
+    "purchase_order": null,
+    "supplier": {
+      "name": "Strong LLC",
+      "address": "722 Ralph Streets Suite 914, Port Richardfurt, HI 83998",
+      "tax_id": "86-3989598",
+      "email": "accounts@strongllc.example"
+    },
+    "customer": {
+      "name": "Fjord & Pine Studio GmbH",
+      "address": "Torstrasse 88, 10119 Berlin, Germany",
+      "tax_id": "DE318275640",
+      "email": null
+    },
+    "line_items": [
+      {
+        "description": "Event staff, per hour",
+        "quantity": "1.5",
+        "unit_price": "29.95",
+        "amount": "44.93",
+        "tax_rate": null
+      },
+      {
+        "description": "Coffee and pastries, per person",
+        "quantity": "34",
+        "unit_price": "8.49",
+        "amount": "288.66",
+        "tax_rate": null
+      },
+      {
+        "description": "Coffee and pastries, per person",
+        "quantity": "28",
+        "unit_price": "7.27",
+        "amount": "203.56",
+        "tax_rate": null
+      }
+    ],
+    "subtotal": "537.15",
+    "discount": "53.72",
+    "tax_rate": "6.25",
+    "tax_total": "30.21",
+    "total": "513.64"
+  }
+}
