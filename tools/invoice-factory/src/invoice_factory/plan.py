@@ -16,6 +16,8 @@ class SamplePlan:
     breakage: str | None = None
     shipping: bool = False
     discount: Decimal | None = None
+    follows: str | None = None
+    repeats: str | None = None
 
 
 def regular(
@@ -78,4 +80,6 @@ PLAN: tuple[SamplePlan, ...] = (
     regular("minimal", "de", "print", 4, discount=15),
     regular("us_bill_to", "us", "catering", 3, discount=10),
     SamplePlan(SampleCategory.BROKEN, "uk_vat", "uk", "logistics", 3, breakage="total", discount=Decimal(10)),
+    SamplePlan(SampleCategory.REGULAR, "uk_vat", "uk", "print", 3, follows="025"),
+    SamplePlan(SampleCategory.SCANNED, "minimal", "de", "office", 4, repeats="013"),
 )

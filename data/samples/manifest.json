@@ -223,5 +223,15 @@
     "sample_id": "045",
     "category": "broken",
     "template": "uk_vat"
+  },
+  {
+    "sample_id": "046",
+    "category": "regular",
+    "template": "uk_vat"
+  },
+  {
+    "sample_id": "047",
+    "category": "scanned",
+    "template": "minimal"
   }
 ]

@@ -20,13 +20,13 @@ def samples() -> list[Sample]:
     return list(build_samples(2026, HtmlPrinter()))
 
 
-def test_builds_forty_five_samples_in_four_categories() -> None:
+def test_builds_forty_seven_samples_in_four_categories() -> None:
     counts = Counter(sample.ground_truth.category for sample in samples())
 
     assert counts == {
-        SampleCategory.REGULAR: 34,
+        SampleCategory.REGULAR: 35,
         SampleCategory.BROKEN: 5,
-        SampleCategory.SCANNED: 3,
+        SampleCategory.SCANNED: 4,
         SampleCategory.NON_INVOICE: 3,
     }
 
@@ -87,3 +87,27 @@ def test_the_totals_rate_is_known_exactly_when_the_lines_show_none() -> None:
             continue
         line_rates = {line.tax_rate for line in invoice.line_items}
         assert (invoice.tax_rate is None) == (line_rates != {None})
+
+
+def test_a_later_invoice_from_the_same_supplier_charges_more_for_some_items() -> None:
+    by_id = {sample.ground_truth.sample_id: sample.ground_truth.invoice for sample in samples()}
+    earlier, later = by_id["025"], by_id["046"]
+    assert earlier is not None and later is not None
+
+    raised = [
+        (before.unit_price, after.unit_price)
+        for before, after in zip(earlier.line_items, later.line_items, strict=True)
+        if after.unit_price != before.unit_price
+    ]
+
+    assert later.supplier == earlier.supplier
+    assert later.invoice_number != earlier.invoice_number
+    assert later.issue_date > earlier.issue_date
+    assert raised and all(after > before for before, after in raised)
+
+
+def test_a_scanned_copy_repeats_an_earlier_invoice_exactly() -> None:
+    by_id = {sample.ground_truth.sample_id: sample for sample in samples()}
+
+    assert by_id["047"].ground_truth.invoice == by_id["013"].ground_truth.invoice
+    assert by_id["047"].pdf != by_id["013"].pdf

@@ -6,7 +6,7 @@ from faker import Faker
 
 from invoice_agent.evaluation.ground_truth import GroundTruth, SampleCategory
 from invoice_agent.invoices.statuses import DocumentKind, DocumentStatus
-from invoice_factory.invoices import InvoiceSpec, generate_invoice
+from invoice_factory.invoices import GeneratedInvoice, InvoiceSpec, follow_up, generate_invoice
 from invoice_factory.plan import LINE_RATES_PRINTED, PLAN, SamplePlan
 from invoice_factory.regions import REGIONS
 from invoice_factory.render import DocumentPrinter, render_html
@@ -27,18 +27,34 @@ class Sample:
 
 
 def build_samples(seed: int, printer: DocumentPrinter) -> Iterator[Sample]:
+    generated: dict[str, GeneratedInvoice] = {}
     for number, plan in enumerate(PLAN, start=1):
         rng = random.Random(f"{seed}-{number}")
-        yield build_sample(f"{number:03d}", plan, rng, printer)
+        yield build_sample(f"{number:03d}", plan, rng, printer, generated)
 
 
-def build_sample(sample_id: str, plan: SamplePlan, rng: random.Random, printer: DocumentPrinter) -> Sample:
+def invoice_for(plan: SamplePlan, rng: random.Random, earlier: dict[str, GeneratedInvoice]) -> GeneratedInvoice:
+    if plan.repeats is not None:
+        return earlier[plan.repeats]
+    if plan.follows is not None:
+        return follow_up(rng, earlier[plan.follows])
+    line_rates = LINE_RATES_PRINTED[plan.template]
+    spec = InvoiceSpec(REGIONS[plan.region], plan.industry, plan.lines, line_rates, plan.shipping, plan.discount)
+    return generate_invoice(rng, spec)
+
+
+def build_sample(
+    sample_id: str,
+    plan: SamplePlan,
+    rng: random.Random,
+    printer: DocumentPrinter,
+    earlier: dict[str, GeneratedInvoice],
+) -> Sample:
     if plan.category is SampleCategory.NON_INVOICE:
         return non_invoice(sample_id, plan, rng, printer)
 
     line_rates = LINE_RATES_PRINTED[plan.template]
-    spec = InvoiceSpec(REGIONS[plan.region], plan.industry, plan.lines, line_rates, plan.shipping, plan.discount)
-    generated = generate_invoice(rng, spec)
+    generated = invoice_for(plan, rng, earlier)
     expected_codes: tuple[str, ...] = ()
     if plan.breakage is not None:
         breakage = BREAKAGES[plan.breakage]
@@ -48,6 +64,7 @@ def build_sample(sample_id: str, plan: SamplePlan, rng: random.Random, printer: 
     html = render_html(
         plan.template, generated.invoice, style=plan.template, tax_rate=generated.tax_rate, line_rates=line_rates
     )
+    earlier[sample_id] = generated
     pdf = printer.scan(html, rng) if plan.category is SampleCategory.SCANNED else printer.pdf(html)
     truth = GroundTruth(
         sample_id=sample_id,

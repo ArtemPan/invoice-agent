@@ -12,6 +12,8 @@ from invoice_factory.regions import US_SALES_TAX_RATES, Region
 
 FIRST_ISSUE_DATE = date(2026, 10, 1)
 ISSUE_WINDOW_DAYS = 50
+LAST_FOLLOW_UP_DATE = date(2026, 11, 25)
+PRICE_RISES = (Decimal("1.08"), Decimal("1.12"), Decimal("1.15"))
 PAYMENT_TERMS_DAYS = (14, 30, 45)
 
 
@@ -109,3 +111,30 @@ def invoice_number(rng: random.Random, issue_date: date) -> str:
         f"{issue_date:%y%m}-{sequence}",
     )
     return rng.choice(patterns)
+
+
+def follow_up(rng: random.Random, earlier: GeneratedInvoice) -> GeneratedInvoice:
+    invoice = earlier.invoice
+    raised = set(rng.sample(range(len(invoice.line_items)), k=min(2, len(invoice.line_items))))
+    lines = [
+        line.model_copy(update={"unit_price": price, "amount": round_money(line.quantity * price)})
+        for index, line in enumerate(invoice.line_items)
+        for price in [round_money(line.unit_price * rng.choice(PRICE_RISES)) if index in raised else line.unit_price]
+    ]
+    issue_date = min(invoice.issue_date + timedelta(days=rng.randint(14, 28)), LAST_FOLLOW_UP_DATE)
+    terms = invoice.due_date - invoice.issue_date if invoice.due_date else None
+    later = invoice.model_copy(
+        update={
+            "invoice_number": invoice_number(rng, issue_date),
+            "issue_date": issue_date,
+            "due_date": issue_date + terms if terms else None,
+            "purchase_order": None,
+            "line_items": tuple(lines),
+        }
+    )
+    return GeneratedInvoice(
+        with_totals(later, earlier.tax_rate, earlier.rounding),
+        earlier.tax_rate,
+        earlier.rounding,
+        earlier.line_rates_printed,
+    )
