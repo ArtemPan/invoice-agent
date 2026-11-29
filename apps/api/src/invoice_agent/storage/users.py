@@ -5,6 +5,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from invoice_agent.accounts.users import User, UserKind
+from invoice_agent.mail.addresses import new_inbox_token
 from invoice_agent.storage.mappers import user_from_row
 from invoice_agent.storage.tables import UserRow
 
@@ -40,6 +41,17 @@ class UserRepository:
         if row is None or row.password_hash is None:
             return None
         return user_from_row(row), row.password_hash
+
+    async def inbox_token(self, user_id: uuid.UUID) -> str:
+        row = await self._session.get_one(UserRow, user_id)
+        if row.inbox_token is None:
+            row.inbox_token = new_inbox_token()
+            await self._session.flush()
+        return row.inbox_token
+
+    async def find_by_inbox_token(self, token: str) -> User | None:
+        row = await self._session.scalar(select(UserRow).where(UserRow.inbox_token == token))
+        return user_from_row(row) if row is not None else None
 
     async def delete_expired_guests(self, now: datetime) -> int:
         result = await self._session.execute(

@@ -12,6 +12,7 @@ from invoice_agent.invoices.limits import Allowance
 from invoice_agent.invoices.models import Currency, Invoice
 from invoice_agent.invoices.records import DocumentRecord, DocumentSummary, InvoiceHeadline, InvoiceSummary
 from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
+from invoice_agent.mail.inbox import InboxEntry
 from invoice_agent.storage.pagination import Page
 
 
@@ -243,3 +244,29 @@ class PriceChangeOut(BaseModel):
             after=PricePointOut.from_point(change.after),
             change_percent=round(change.share * 100, 1),
         )
+
+
+class InboxMessageOut(BaseModel):
+    id: uuid.UUID
+    received_at: datetime
+    sender: str
+    subject: str
+    queued: int
+    outcome: str
+
+    @classmethod
+    def from_entry(cls, entry: InboxEntry) -> Self:
+        return cls(
+            id=entry.id,
+            received_at=entry.received_at,
+            sender=entry.sender,
+            subject=entry.subject,
+            queued=entry.queued,
+            outcome=entry.outcome,
+        )
+
+
+class InboxOut(BaseModel):
+    enabled: bool
+    address: str | None
+    messages: list[InboxMessageOut]

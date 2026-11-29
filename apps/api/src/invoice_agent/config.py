@@ -31,10 +31,18 @@ class Settings(DatabaseSettings):
     guest_upload_limit: int = 3
     member_daily_upload_limit: int = 20
     daily_upload_cap: int = 300
+    mailbox_address: str | None = None
+    imap_host: str = "imap.gmail.com"
+    imap_password: SecretStr | None = None
+    mail_poll_seconds: float = 60
 
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.mailbox_address and self.imap_password)
 
     @property
     def upload_limits(self) -> UploadLimits:

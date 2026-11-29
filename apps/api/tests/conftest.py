@@ -61,7 +61,9 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 async def committed_sessions(engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     yield async_sessionmaker(engine, expire_on_commit=False)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE documents, sessions, failed_logins, stored_files CASCADE"))
+        await connection.execute(
+            text("TRUNCATE documents, sessions, failed_logins, stored_files, inbox_messages CASCADE")
+        )
         await connection.execute(text("DELETE FROM users WHERE kind <> 'system'"))
 
 

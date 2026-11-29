@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from invoice_agent.accounts.passwords import Passwords
 from invoice_agent.config import Settings
+from invoice_agent.mail.ingest import MailIngest
 from invoice_agent.storage.files import FileStore
 
 
@@ -13,3 +14,4 @@ class Container:
     sessions: async_sessionmaker[AsyncSession]
     files: FileStore
     passwords: Passwords
+    mail: MailIngest | None = None

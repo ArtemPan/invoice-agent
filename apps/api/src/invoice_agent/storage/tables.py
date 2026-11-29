@@ -49,6 +49,20 @@ class UserRow(Base):
     password_hash: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    inbox_token: Mapped[str | None] = mapped_column(String(32), unique=True)
+
+
+class InboxMessageRow(Base):
+    __tablename__ = "inbox_messages"
+    __table_args__ = (Index("ix_inbox_messages_user_id_received_at", "user_id", "received_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    sender: Mapped[str] = mapped_column(String(255))
+    subject: Mapped[str] = mapped_column(String(500))
+    queued: Mapped[int]
+    outcome: Mapped[str] = mapped_column(Text)
 
 
 class SessionRow(Base):

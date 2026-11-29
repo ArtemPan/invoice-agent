@@ -22,7 +22,7 @@ from invoice_agent.invoices.limits import Allowance, UploadLimits, UploadPolicy
 from invoice_agent.invoices.models import Invoice
 from invoice_agent.invoices.records import DocumentRecord, DocumentSummary, InvoiceSummary
 from invoice_agent.invoices.rules import validate
-from invoice_agent.invoices.statuses import DocumentStatus
+from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
 from invoice_agent.llm.document import Document
 from invoice_agent.storage.documents import DocumentRepository
 from invoice_agent.storage.files import FileStore
@@ -65,7 +65,7 @@ class DocumentService:
         self._clock = clock
         self._policy = UploadPolicy(self._documents, limits or UploadLimits(), clock)
 
-    async def submit(self, filename: str, content: bytes) -> Submission:
+    async def submit(self, filename: str, content: bytes, origin: DocumentOrigin = DocumentOrigin.UPLOAD) -> Submission:
         if len(content) > self._max_upload_bytes:
             raise FileTooLarge(len(content), self._max_upload_bytes)
         if not content.startswith(PDF_SIGNATURE):
@@ -86,6 +86,7 @@ class DocumentService:
                 sha256=document.sha256,
                 size_bytes=len(content),
                 storage_key=storage_key,
+                origin=origin,
             )
             await self._session.commit()
         except IntegrityError:

@@ -10,7 +10,7 @@ from invoice_agent.extraction.pipeline import PipelineResult
 from invoice_agent.invoices.issues import Issue
 from invoice_agent.invoices.models import Invoice
 from invoice_agent.invoices.records import DocumentRecord, DocumentSummary
-from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
+from invoice_agent.invoices.statuses import COUNTED_ORIGINS, DocumentOrigin, DocumentStatus
 from invoice_agent.storage.mappers import document_from_row, invoice_to_row, issue_to_row, summary_from_document
 from invoice_agent.storage.pagination import Cursor, Page, page_of
 from invoice_agent.storage.tables import DocumentRow, InvoiceRow, IssueRow
@@ -33,11 +33,18 @@ class DocumentRepository:
         self._session = session
 
     async def add(
-        self, *, owner_id: uuid.UUID, filename: str, sha256: str, size_bytes: int, storage_key: str
+        self,
+        *,
+        owner_id: uuid.UUID,
+        filename: str,
+        sha256: str,
+        size_bytes: int,
+        storage_key: str,
+        origin: DocumentOrigin = DocumentOrigin.UPLOAD,
     ) -> DocumentRecord:
         row = DocumentRow(
             owner_id=owner_id,
-            origin=DocumentOrigin.UPLOAD,
+            origin=origin,
             filename=filename,
             sha256=sha256,
             size_bytes=size_bytes,
@@ -90,7 +97,7 @@ class DocumentRepository:
         return page_of(summaries, limit, lambda summary: Cursor(summary.created_at, summary.id))
 
     async def count_uploads(self, *, owner_id: uuid.UUID | None = None, since: datetime | None = None) -> int:
-        query = select(func.count()).select_from(DocumentRow).where(DocumentRow.origin == DocumentOrigin.UPLOAD)
+        query = select(func.count()).select_from(DocumentRow).where(DocumentRow.origin.in_(COUNTED_ORIGINS))
         if owner_id is not None:
             query = query.where(DocumentRow.owner_id == owner_id)
         if since is not None:

@@ -25,7 +25,7 @@ async def test_removes_expired_guests_sessions_attempts_and_unused_files(
 
     cleanup = await Housekeeping(committed_sessions, lambda: now + timedelta(hours=2)).run()
 
-    assert cleanup == Cleanup(guests=1, sessions=0, failed_logins=1, files=1)
+    assert cleanup == Cleanup(guests=1, sessions=0, failed_logins=1, files=1, inbox_messages=0)
     async with committed_sessions() as session:
         remaining = await session.scalar(select(func.count()).select_from(UserRow).where(UserRow.kind != "system"))
         assert remaining == 1

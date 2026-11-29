@@ -1,0 +1,37 @@
+from collections.abc import Sequence
+from email.message import EmailMessage
+
+from invoice_agent.mail.mailbox import RawMail
+
+MAILBOX = "invoice.agent.artem@gmail.com"
+
+
+def mail(
+    to: str,
+    *,
+    attachments: Sequence[tuple[str, bytes, str]] = (("inv-1042.pdf", b"%PDF-1.7 by email", "application/pdf"),),
+    subject: str = "Invoice INV-1042",
+    sender: str = "Accounts <accounts@northwind.example>",
+) -> bytes:
+    message = EmailMessage()
+    message["From"] = sender
+    message["To"] = to
+    message["Subject"] = subject
+    message.set_content("Please find the invoice attached.")
+    for filename, content, content_type in attachments:
+        maintype, subtype = content_type.split("/")
+        message.add_attachment(content, maintype=maintype, subtype=subtype, filename=filename)
+    return message.as_bytes()
+
+
+class FakeMailbox:
+    def __init__(self, *mails: bytes) -> None:
+        self.waiting = [RawMail(str(number), content) for number, content in enumerate(mails, start=1)]
+        self.discarded: list[str] = []
+
+    async def collect(self, limit: int) -> list[RawMail]:
+        return self.waiting[:limit]
+
+    async def discard(self, uids: Sequence[str]) -> None:
+        self.discarded.extend(uids)
+        self.waiting = [mail for mail in self.waiting if mail.uid not in uids]

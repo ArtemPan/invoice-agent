@@ -19,4 +19,8 @@ class DocumentStatus(StrEnum):
 
 class DocumentOrigin(StrEnum):
     UPLOAD = "upload"
+    EMAIL = "email"
     SAMPLE = "sample"
+
+
+COUNTED_ORIGINS = (DocumentOrigin.UPLOAD, DocumentOrigin.EMAIL)

@@ -61,6 +61,7 @@ def get_document_service(
     )
 
 
+ContainerDep = Annotated[Container, Depends(get_container)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
