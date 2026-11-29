@@ -8,9 +8,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from invoice_agent.accounts.users import User
 from invoice_agent.clock import utc_now
-from invoice_agent.invoices.errors import DocumentNotFound, FileTooLarge, NotAPdf
+from invoice_agent.invoices.errors import (
+    DocumentNotApprovable,
+    DocumentNotEditable,
+    DocumentNotFound,
+    FileTooLarge,
+    NotAPdf,
+)
+from invoice_agent.invoices.export import to_csv
 from invoice_agent.invoices.limits import Allowance, UploadLimits, UploadPolicy
+from invoice_agent.invoices.models import Invoice
 from invoice_agent.invoices.records import DocumentRecord, DocumentSummary, InvoiceSummary
+from invoice_agent.invoices.rules import validate
 from invoice_agent.invoices.statuses import DocumentStatus
 from invoice_agent.llm.document import Document
 from invoice_agent.storage.documents import DocumentRepository
@@ -19,6 +28,7 @@ from invoice_agent.storage.invoices import InvoiceRepository
 from invoice_agent.storage.pagination import Cursor, Page
 
 PDF_SIGNATURE = b"%PDF-"
+EDITABLE = (DocumentStatus.VALID, DocumentStatus.NEEDS_REVIEW, DocumentStatus.APPROVED)
 
 
 @dataclass(frozen=True)
@@ -50,6 +60,7 @@ class DocumentService:
         self._max_upload_bytes = max_upload_bytes
         self._documents = DocumentRepository(session)
         self._invoices = InvoiceRepository(session)
+        self._clock = clock
         self._policy = UploadPolicy(self._documents, limits or UploadLimits(), clock)
 
     async def submit(self, filename: str, content: bytes) -> Submission:
@@ -108,6 +119,28 @@ class DocumentService:
         cursor: Cursor | None = None,
     ) -> Page[InvoiceSummary]:
         return await self._invoices.list(self._owner.id, status=status, supplier=supplier, limit=limit, cursor=cursor)
+
+    async def correct(self, document_id: uuid.UUID, invoice: Invoice) -> DocumentRecord:
+        record = await self.get(document_id)
+        if record.invoice is None or record.status not in EDITABLE:
+            raise DocumentNotEditable(document_id)
+        now = self._clock()
+        corrected = await self._documents.save_correction(record.id, invoice, validate(invoice, now.date()), now)
+        await self._session.commit()
+        return corrected
+
+    async def approve(self, document_id: uuid.UUID) -> DocumentRecord:
+        record = await self.get(document_id)
+        if record.status is DocumentStatus.APPROVED:
+            return record
+        if record.status is not DocumentStatus.VALID:
+            raise DocumentNotApprovable(document_id)
+        approved = await self._documents.approve(record.id, self._clock())
+        await self._session.commit()
+        return approved
+
+    async def export_csv(self, status: DocumentStatus | None = None) -> str:
+        return to_csv(await self._documents.list_with_invoices(self._owner.id, status))
 
     async def allowance(self) -> Allowance:
         return await self._policy.allowance(self._owner)

@@ -117,3 +117,34 @@ async def test_stops_everyone_at_the_daily_demo_cap(make_client: ClientFactory) 
         refused = await client.post("/documents", files=upload(b"%PDF-two"))
 
     assert (refused.status_code, refused.json()["error"]["code"]) == (429, "demo_limit_reached")
+
+
+async def test_corrects_approves_and_exports_an_invoice(make_client: ClientFactory) -> None:
+    async with make_client(
+        FakeReader(invoice_payload(total="1400.00"), invoice_payload(total="1400.00")), start_worker=True
+    ) as client:
+        await sign_up(client)
+        document_id = (await client.post("/documents", files=upload(PDF))).json()["id"]
+        processed = await wait_until_processed(client, document_id)
+        corrected_invoice = processed["invoice"] | {"total": "1440.00"}
+
+        corrected = await client.put(f"/documents/{document_id}/invoice", json=corrected_invoice)
+        approved = await client.post(f"/documents/{document_id}/approve")
+        exported = await client.get("/invoices/export.csv", params={"status": "approved"})
+
+    assert processed["status"] == "needs_review"
+    assert (corrected.status_code, corrected.json()["status"], corrected.json()["issues"]) == (200, "valid", [])
+    assert approved.json()["status"] == "approved"
+    assert exported.headers["content-type"] == "text/csv; charset=utf-8"
+    assert exported.headers["content-disposition"] == 'attachment; filename="invoices.csv"'
+    assert len(exported.text.splitlines()) == 3
+
+
+async def test_explains_why_a_document_cannot_be_approved_or_corrected(client: httpx.AsyncClient) -> None:
+    document_id = (await client.post("/documents", files=upload(PDF))).json()["id"]
+
+    approve = await client.post(f"/documents/{document_id}/approve")
+    correct = await client.put(f"/documents/{document_id}/invoice", json={"invoice_number": ""})
+
+    assert (approve.status_code, approve.json()["error"]["code"]) == (409, "document_not_approvable")
+    assert (correct.status_code, correct.json()["error"]["code"]) == (422, "invalid_request")

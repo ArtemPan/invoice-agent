@@ -12,6 +12,7 @@ class DocumentStatus(StrEnum):
     PROCESSING = "processing"
     VALID = "valid"
     NEEDS_REVIEW = "needs_review"
+    APPROVED = "approved"
     REJECTED = "rejected"
     FAILED = "failed"
 

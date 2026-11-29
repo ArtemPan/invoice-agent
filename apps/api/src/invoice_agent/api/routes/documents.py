@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query, Response, UploadFile, status
 
 from invoice_agent.api.dependencies import DocumentServiceDep
 from invoice_agent.api.paging import decode_cursor
-from invoice_agent.api.schemas import DocumentListOut, DocumentOut
+from invoice_agent.api.schemas import DocumentListOut, DocumentOut, InvoiceIn
 from invoice_agent.invoices.statuses import DocumentStatus
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -35,6 +35,16 @@ async def list_documents(
 @router.get("/{document_id}")
 async def get_document(document_id: uuid.UUID, service: DocumentServiceDep) -> DocumentOut:
     return DocumentOut.from_record(await service.get(document_id))
+
+
+@router.put("/{document_id}/invoice")
+async def correct_invoice(document_id: uuid.UUID, invoice: InvoiceIn, service: DocumentServiceDep) -> DocumentOut:
+    return DocumentOut.from_record(await service.correct(document_id, invoice.to_invoice()))
+
+
+@router.post("/{document_id}/approve")
+async def approve_document(document_id: uuid.UUID, service: DocumentServiceDep) -> DocumentOut:
+    return DocumentOut.from_record(await service.approve(document_id))
 
 
 @router.get(

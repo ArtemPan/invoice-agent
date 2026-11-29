@@ -16,6 +16,14 @@ test("a visitor tries the demo, keeps their work and comes back", async ({ page 
   );
   await expect(page.getByRole("img", { name: /034\.pdf, page 1 of/ })).toBeVisible();
 
+  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByLabel("Tax rate %").fill("6.25");
+  await page.getByLabel("Total", { exact: true }).fill("497.41");
+  await page.getByRole("button", { name: "Save and check again" }).click();
+  await expect(page.getByText("Every check passed")).toBeVisible();
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Approved and ready to export.")).toBeVisible();
+
   await page.getByRole("link", { name: "Create an account" }).click();
   const email = `e2e-${Date.now()}@example.com`;
   await page.getByLabel("Email").fill(email);

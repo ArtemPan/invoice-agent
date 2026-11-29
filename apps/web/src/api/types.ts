@@ -19,3 +19,5 @@ export const PENDING_STATUSES: readonly DocumentStatus[] = ["queued", "processin
 export function isPending(status: DocumentStatus): boolean {
   return PENDING_STATUSES.includes(status);
 }
+
+export type InvoiceIn = Schemas["InvoiceIn"];

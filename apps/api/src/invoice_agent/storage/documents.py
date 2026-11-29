@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import ColumnElement, func, select, tuple_, update
@@ -6,6 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from invoice_agent.extraction.pipeline import PipelineResult
+from invoice_agent.invoices.issues import Issue
+from invoice_agent.invoices.models import Invoice
 from invoice_agent.invoices.records import DocumentRecord, DocumentSummary
 from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
 from invoice_agent.storage.mappers import document_from_row, invoice_to_row, issue_to_row, summary_from_document
@@ -16,7 +19,13 @@ WITH_RESULT = (
     selectinload(DocumentRow.issues),
     selectinload(DocumentRow.invoice).selectinload(InvoiceRow.line_items),
 )
-FINISHED = (DocumentStatus.VALID, DocumentStatus.NEEDS_REVIEW, DocumentStatus.REJECTED, DocumentStatus.FAILED)
+FINISHED = (
+    DocumentStatus.VALID,
+    DocumentStatus.NEEDS_REVIEW,
+    DocumentStatus.APPROVED,
+    DocumentStatus.REJECTED,
+    DocumentStatus.FAILED,
+)
 
 
 class DocumentRepository:
@@ -152,6 +161,41 @@ class DocumentRepository:
         row.invoice = invoice_to_row(result.invoice) if result.invoice is not None else None
         await self._session.flush()
         return await self._require(document_id)
+
+    async def save_correction(
+        self, document_id: uuid.UUID, invoice: Invoice, issues: Sequence[Issue], at: datetime
+    ) -> DocumentRecord:
+        row = await self._load_for_update(document_id)
+        row.invoice = None
+        await self._session.flush()
+        row.invoice = invoice_to_row(invoice)
+        row.issues = [issue_to_row(issue, position) for position, issue in enumerate(issues)]
+        row.status = DocumentStatus.NEEDS_REVIEW if issues else DocumentStatus.VALID
+        row.corrected_at = at
+        row.approved_at = None
+        await self._session.flush()
+        return await self._require(document_id)
+
+    async def approve(self, document_id: uuid.UUID, at: datetime) -> DocumentRecord:
+        row = await self._load_for_update(document_id)
+        row.status = DocumentStatus.APPROVED
+        row.approved_at = at
+        await self._session.flush()
+        return await self._require(document_id)
+
+    async def list_with_invoices(
+        self, owner_id: uuid.UUID, status: DocumentStatus | None = None
+    ) -> list[DocumentRecord]:
+        query = (
+            select(DocumentRow)
+            .join(InvoiceRow, InvoiceRow.document_id == DocumentRow.id)
+            .where(DocumentRow.owner_id == owner_id)
+            .order_by(DocumentRow.created_at.desc(), DocumentRow.id.desc())
+            .options(*WITH_RESULT)
+        )
+        if status is not None:
+            query = query.where(DocumentRow.status == status)
+        return [document_from_row(row) for row in await self._session.scalars(query)]
 
     async def mark_failed(self, document_id: uuid.UUID, error: str) -> DocumentRecord:
         row = await self._load_for_update(document_id)

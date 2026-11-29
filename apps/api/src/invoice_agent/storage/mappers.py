@@ -104,6 +104,8 @@ def document_from_row(row: DocumentRow) -> DocumentRecord:
         attempts=row.attempts,
         created_at=row.created_at,
         processed_at=row.processed_at,
+        corrected_at=row.corrected_at,
+        approved_at=row.approved_at,
         error=row.error,
         model_version=row.model_version,
         input_tokens=row.input_tokens,

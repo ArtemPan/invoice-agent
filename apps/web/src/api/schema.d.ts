@@ -124,6 +124,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents/{document_id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Correct Invoice */
+        put: operations["correct_invoice_documents__document_id__invoice_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{document_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Document */
+        post: operations["approve_document_documents__document_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents/{document_id}/file": {
         parameters: {
             query?: never;
@@ -150,6 +184,23 @@ export interface paths {
         };
         /** List Invoices */
         get: operations["list_invoices_invoices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Invoices */
+        get: operations["export_invoices_invoices_export_csv_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -228,6 +279,10 @@ export interface components {
             created_at: string;
             /** Processed At */
             processed_at: string | null;
+            /** Corrected At */
+            corrected_at: string | null;
+            /** Approved At */
+            approved_at: string | null;
             /** Error */
             error: string | null;
             /** Model Version */
@@ -241,7 +296,7 @@ export interface components {
          * DocumentStatus
          * @enum {string}
          */
-        DocumentStatus: "queued" | "processing" | "valid" | "needs_review" | "rejected" | "failed";
+        DocumentStatus: "queued" | "processing" | "valid" | "needs_review" | "approved" | "rejected" | "failed";
         /** DocumentSummaryOut */
         DocumentSummaryOut: {
             /**
@@ -313,6 +368,35 @@ export interface components {
             /** Total */
             total: string;
         };
+        /** InvoiceIn */
+        InvoiceIn: {
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Issue Date
+             * Format: date
+             */
+            issue_date: string;
+            /** Due Date */
+            due_date?: string | null;
+            currency: components["schemas"]["Currency"];
+            /** Purchase Order */
+            purchase_order?: string | null;
+            supplier: components["schemas"]["PartyIn"];
+            customer: components["schemas"]["PartyIn"];
+            /** Line Items */
+            line_items: components["schemas"]["LineItemIn"][];
+            /** Subtotal */
+            subtotal: number | string;
+            /** Discount */
+            discount?: number | string | null;
+            /** Tax Rate */
+            tax_rate?: number | string | null;
+            /** Tax Total */
+            tax_total: number | string;
+            /** Total */
+            total: number | string;
+        };
         /** InvoiceListOut */
         InvoiceListOut: {
             /** Items */
@@ -364,6 +448,19 @@ export interface components {
             /** Tax Rate */
             tax_rate?: string | null;
         };
+        /** LineItemIn */
+        LineItemIn: {
+            /** Description */
+            description: string;
+            /** Quantity */
+            quantity: number | string;
+            /** Unit Price */
+            unit_price: number | string;
+            /** Amount */
+            amount: number | string;
+            /** Tax Rate */
+            tax_rate?: number | string | null;
+        };
         /** MeOut */
         MeOut: {
             user: components["schemas"]["UserOut"];
@@ -371,6 +468,17 @@ export interface components {
         };
         /** Party */
         Party: {
+            /** Name */
+            name: string;
+            /** Address */
+            address?: string | null;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Email */
+            email?: string | null;
+        };
+        /** PartyIn */
+        PartyIn: {
             /** Name */
             name: string;
             /** Address */
@@ -691,6 +799,72 @@ export interface operations {
             };
         };
     };
+    correct_invoice_documents__document_id__invoice_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_document_documents__document_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_document_file_documents__document_id__file_get: {
         parameters: {
             query?: never;
@@ -743,6 +917,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvoiceListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_invoices_invoices_export_csv_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["DocumentStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One row per invoice line */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
                 };
             };
             /** @description Validation Error */

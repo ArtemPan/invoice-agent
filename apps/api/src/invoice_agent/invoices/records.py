@@ -22,6 +22,8 @@ class DocumentRecord:
     attempts: int
     created_at: datetime
     processed_at: datetime | None = None
+    corrected_at: datetime | None = None
+    approved_at: datetime | None = None
     error: str | None = None
     model_version: str | None = None
     input_tokens: int = 0

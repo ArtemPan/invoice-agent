@@ -54,6 +54,40 @@ class TokenUsageOut(BaseModel):
     output_tokens: int
 
 
+class PartyIn(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    address: str | None = Field(default=None, max_length=1000)
+    tax_id: str | None = Field(default=None, max_length=50)
+    email: str | None = Field(default=None, max_length=255)
+
+
+class LineItemIn(BaseModel):
+    description: str = Field(max_length=1000)
+    quantity: Decimal = Field(max_digits=14, decimal_places=4)
+    unit_price: Decimal = Field(max_digits=14, decimal_places=4)
+    amount: Decimal = Field(max_digits=14, decimal_places=2)
+    tax_rate: Decimal | None = Field(default=None, ge=0, le=100, decimal_places=2)
+
+
+class InvoiceIn(BaseModel):
+    invoice_number: str = Field(min_length=1, max_length=100)
+    issue_date: date
+    due_date: date | None = None
+    currency: Currency
+    purchase_order: str | None = Field(default=None, max_length=100)
+    supplier: PartyIn
+    customer: PartyIn
+    line_items: list[LineItemIn] = Field(min_length=1, max_length=500)
+    subtotal: Decimal = Field(max_digits=14, decimal_places=2)
+    discount: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
+    tax_rate: Decimal | None = Field(default=None, ge=0, le=100, decimal_places=2)
+    tax_total: Decimal = Field(max_digits=14, decimal_places=2)
+    total: Decimal = Field(max_digits=14, decimal_places=2)
+
+    def to_invoice(self) -> Invoice:
+        return Invoice.model_validate(self.model_dump(), strict=False)
+
+
 class DocumentOut(BaseModel):
     id: uuid.UUID
     filename: str
@@ -62,6 +96,8 @@ class DocumentOut(BaseModel):
     attempts: int
     created_at: datetime
     processed_at: datetime | None
+    corrected_at: datetime | None
+    approved_at: datetime | None
     error: str | None
     model_version: str | None
     usage: TokenUsageOut
@@ -78,6 +114,8 @@ class DocumentOut(BaseModel):
             attempts=record.attempts,
             created_at=record.created_at,
             processed_at=record.processed_at,
+            corrected_at=record.corrected_at,
+            approved_at=record.approved_at,
             error=record.error,
             model_version=record.model_version,
             usage=TokenUsageOut(input_tokens=record.input_tokens, output_tokens=record.output_tokens),

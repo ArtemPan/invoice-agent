@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 import { Alert } from "@/components/ui/alert";
@@ -31,7 +32,16 @@ export function DocumentsScreen() {
       ) : null}
 
       <div className="flex flex-col gap-3">
-        <StatusFilter current={status} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <StatusFilter current={status} />
+          <a
+            href={`/api/invoices/export.csv${status ? `?status=${status}` : ""}`}
+            download
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-white hover:text-ink"
+          >
+            <Download aria-hidden className="size-4" /> Export CSV
+          </a>
+        </div>
         <Card>
           {documents.isPending ? (
             <div className="grid place-items-center py-16 text-muted">

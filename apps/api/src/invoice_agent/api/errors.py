@@ -12,6 +12,8 @@ from invoice_agent.accounts.errors import (
 from invoice_agent.invoices.errors import (
     DemoLimitReached,
     DocumentError,
+    DocumentNotApprovable,
+    DocumentNotEditable,
     DocumentNotFound,
     FileTooLarge,
     NotAPdf,
@@ -22,6 +24,8 @@ DOMAIN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     NotAPdf: (status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "not_a_pdf"),
     FileTooLarge: (status.HTTP_413_CONTENT_TOO_LARGE, "file_too_large"),
     DocumentNotFound: (status.HTTP_404_NOT_FOUND, "document_not_found"),
+    DocumentNotEditable: (status.HTTP_409_CONFLICT, "document_not_editable"),
+    DocumentNotApprovable: (status.HTTP_409_CONFLICT, "document_not_approvable"),
     UploadLimitReached: (status.HTTP_429_TOO_MANY_REQUESTS, "upload_limit_reached"),
     DemoLimitReached: (status.HTTP_429_TOO_MANY_REQUESTS, "demo_limit_reached"),
     NotAuthenticated: (status.HTTP_401_UNAUTHORIZED, "not_authenticated"),

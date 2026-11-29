@@ -105,6 +105,8 @@ class DocumentRow(Base):
     raw_output: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    corrected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     invoice: Mapped[InvoiceRow | None] = relationship(back_populates="document", cascade="all, delete-orphan")
     issues: Mapped[list[IssueRow]] = relationship(

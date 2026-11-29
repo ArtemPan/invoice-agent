@@ -27,3 +27,13 @@ class UploadLimitReached(DocumentError):
 class DemoLimitReached(DocumentError):
     def __init__(self) -> None:
         super().__init__("the demo has processed its share of documents for today, please come back tomorrow")
+
+
+class DocumentNotEditable(DocumentError):
+    def __init__(self, document_id: uuid.UUID) -> None:
+        super().__init__(f"document {document_id} has no extracted invoice to change yet")
+
+
+class DocumentNotApprovable(DocumentError):
+    def __init__(self, document_id: uuid.UUID) -> None:
+        super().__init__(f"document {document_id} still has problems to fix before it can be approved")

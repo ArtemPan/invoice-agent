@@ -1,20 +1,24 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 
 import { type DocumentDetail, isPending } from "@/api/types";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useDocument } from "@/features/documents/queries";
 import { StatusBadge } from "@/features/documents/status-badge";
 
 import { highlightsFor } from "./highlights";
 import { InvoiceDetails } from "./invoice-details";
+import { InvoiceEditor } from "./invoice-editor";
 import { IssuesList } from "./issues-list";
 import { LineItems } from "./line-items";
 import { PdfFrame } from "./pdf-frame";
+import { useApprove } from "./queries";
 import { RunDetails } from "./run-details";
 
 export function DocumentScreen() {
@@ -42,15 +46,35 @@ export function DocumentScreen() {
   );
 }
 
+const EDITABLE = new Set<DocumentDetail["status"]>(["valid", "needs_review", "approved"]);
+
 function DocumentView({ document }: { document: DocumentDetail }) {
   const highlights = highlightsFor(document.issues);
+  const [editing, setEditing] = useState(false);
+  const approve = useApprove(document.id);
+  const invoice = document.invoice;
+  const canEdit = invoice !== null && EDITABLE.has(document.status) && !editing;
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold break-all">{document.filename}</h1>
         <StatusBadge status={document.status} />
         {document.origin === "sample" ? <span className="text-sm text-muted">Example</span> : null}
+        <div className="ml-auto flex gap-2">
+          {canEdit ? (
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              <Pencil aria-hidden className="size-4" /> Edit
+            </Button>
+          ) : null}
+          {document.status === "valid" && !editing ? (
+            <Button onClick={() => approve.mutate()} disabled={approve.isPending}>
+              {approve.isPending ? <Spinner /> : <BadgeCheck aria-hidden className="size-4" />} Approve
+            </Button>
+          ) : null}
+        </div>
       </div>
+      {approve.error ? <Alert tone="error">{approve.error.message}</Alert> : null}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="lg:sticky lg:top-6">
           <PdfFrame documentId={document.id} filename={document.filename} />
@@ -58,10 +82,18 @@ function DocumentView({ document }: { document: DocumentDetail }) {
         <div className="flex flex-col gap-4">
           <Outcome document={document} />
           <IssuesList issues={document.issues} />
-          {document.invoice ? (
+          {invoice && editing ? (
+            <InvoiceEditor
+              documentId={document.id}
+              invoice={invoice}
+              highlights={highlights}
+              onDone={() => setEditing(false)}
+            />
+          ) : null}
+          {invoice && !editing ? (
             <>
-              <InvoiceDetails invoice={document.invoice} highlights={highlights} />
-              <LineItems invoice={document.invoice} highlights={highlights} />
+              <InvoiceDetails invoice={invoice} highlights={highlights} />
+              <LineItems invoice={invoice} highlights={highlights} />
             </>
           ) : null}
           {document.processed_at ? <RunDetails document={document} /> : null}
@@ -93,7 +125,15 @@ function Outcome({ document }: { document: DocumentDetail }) {
     return <Alert tone="error">Processing failed: {document.error ?? "unknown error"}.</Alert>;
   }
   if (document.status === "valid") {
-    return <Alert>Every check passed: the lines, the subtotal, the tax and the total add up.</Alert>;
+    return (
+      <Alert>Every check passed: the lines, the subtotal, the tax and the total add up. Approve it to export.</Alert>
+    );
+  }
+  if (document.status === "approved") {
+    return <Alert>Approved and ready to export.</Alert>;
+  }
+  if (document.status === "needs_review") {
+    return <Alert>Compare the highlighted values with the PDF. Use Edit to correct what was read wrongly.</Alert>;
   }
   return null;
 }
