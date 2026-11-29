@@ -320,6 +320,40 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Delete Document",
+        "operationId": "delete_document_documents__document_id__delete",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/documents/{document_id}/invoice": {
@@ -581,6 +615,41 @@
             "description": "One row per invoice line",
             "content": {
               "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/prices/changes": {
+      "get": {
+        "tags": [
+          "prices"
+        ],
+        "summary": "List Price Changes",
+        "operationId": "list_price_changes_prices_changes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PriceChangeOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Price Changes Prices Changes Get"
+                }
+              }
             }
           },
           "422": {
@@ -1507,6 +1576,71 @@
           "name"
         ],
         "title": "PartyIn"
+      },
+      "PriceChangeOut": {
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "title": "Supplier"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "before": {
+            "$ref": "#/components/schemas/PricePointOut"
+          },
+          "after": {
+            "$ref": "#/components/schemas/PricePointOut"
+          },
+          "change_percent": {
+            "type": "string",
+            "title": "Change Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier",
+          "description",
+          "currency",
+          "before",
+          "after",
+          "change_percent"
+        ],
+        "title": "PriceChangeOut"
+      },
+      "PricePointOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "invoice_number": {
+            "type": "string",
+            "title": "Invoice Number"
+          },
+          "issued": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued"
+          },
+          "unit_price": {
+            "type": "string",
+            "title": "Unit Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "invoice_number",
+          "issued",
+          "unit_price"
+        ],
+        "title": "PricePointOut"
       },
       "RegistrationIn": {
         "properties": {

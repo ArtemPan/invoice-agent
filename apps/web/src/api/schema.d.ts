@@ -118,7 +118,8 @@ export interface paths {
         get: operations["get_document_documents__document_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Document */
+        delete: operations["delete_document_documents__document_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -201,6 +202,23 @@ export interface paths {
         };
         /** Export Invoices */
         get: operations["export_invoices_invoices_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prices/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Price Changes */
+        get: operations["list_price_changes_prices_changes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -487,6 +505,35 @@ export interface components {
             tax_id?: string | null;
             /** Email */
             email?: string | null;
+        };
+        /** PriceChangeOut */
+        PriceChangeOut: {
+            /** Supplier */
+            supplier: string;
+            /** Description */
+            description: string;
+            currency: components["schemas"]["Currency"];
+            before: components["schemas"]["PricePointOut"];
+            after: components["schemas"]["PricePointOut"];
+            /** Change Percent */
+            change_percent: string;
+        };
+        /** PricePointOut */
+        PricePointOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Invoice Number */
+            invoice_number: string;
+            /**
+             * Issued
+             * Format: date
+             */
+            issued: string;
+            /** Unit Price */
+            unit_price: string;
         };
         /** RegistrationIn */
         RegistrationIn: {
@@ -799,6 +846,35 @@ export interface operations {
             };
         };
     };
+    delete_document_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     correct_invoice_documents__document_id__invoice_put: {
         parameters: {
             query?: never;
@@ -948,6 +1024,35 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_price_changes_prices_changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChangeOut"][];
                 };
             };
             /** @description Validation Error */

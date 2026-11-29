@@ -6,6 +6,8 @@ const TITLES: Record<string, string> = {
   total_mismatch: "Total does not add up",
   due_before_issue: "Due date is before the issue date",
   issue_date_in_future: "Issue date is in the future",
+  possible_duplicate: "Possibly a duplicate",
+  price_increase: "Price went up",
   missing_field: "Field not found",
   unreadable_field: "Field could not be read",
 };

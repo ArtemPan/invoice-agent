@@ -21,6 +21,7 @@ Part of a larger accounts payable assistant: mailbox ingestion, price change ale
 - **Never loses money to floats.** Amounts are strings in the model's schema, `Decimal` in the code and `NUMERIC` in the database.
 - **Queues work safely.** Uploads return straight away; a worker claims documents with `SELECT ... FOR UPDATE SKIP LOCKED`, so several instances never process the same file, and interrupted work goes back to the queue on restart.
 - **Shows its work.** The web app draws the PDF beside the extracted fields and highlights the exact value a rule disagreed with, for example the third line's amount or the total.
+- **Remembers what came before.** An invoice number already received from the same supplier is flagged as a possible duplicate, and an item that costs 5% or more than on the supplier's previous invoice is flagged as a price increase. A prices page lists every change.
 - **Lets a person finish the job.** Every field and line can be corrected in the browser and is checked again on save; invoices that pass can be approved and exported to CSV, one row per line.
 - **Runs as a public demo for free.** Guests start with seven worked examples and three uploads; members sign in with email and password. Per-user and app-wide daily limits keep visitors from using up the Gemini free quota.
 
@@ -30,10 +31,10 @@ Measured on 29 November 2026 with `gemini-3.5-flash-lite` on the free tier, prom
 
 | Metric | Result |
 | --- | --- |
-| Fields extracted correctly | 99.8% (1765 of 1769) |
-| Invoices with every field correct | 39 of 42 |
-| Final status as expected | 45 of 45 |
-| Document type recognised (invoice, credit note, other) | 45 of 45 |
+| Fields extracted correctly | 99.8% (1834 of 1838) |
+| Invoices with every field correct | 41 of 44 |
+| Final status as expected | 47 of 47 |
+| Document type recognised (invoice, credit note, other) | 47 of 47 |
 | Invoices with a deliberate error sent to review | 5 of 5 |
 | Technical failures | 0 |
 | Median time per document | 12 s on the free tier |
@@ -47,7 +48,7 @@ How the numbers got here, each step found by the evaluation itself:
 | --- | --- | --- | --- |
 | [28 November](docs/evaluation/2026-11-28-gemini-3.5-flash-lite.md), prompt v1, 40 documents | | 3 of 4 | 39 of 40 |
 | 29 November, prompt v2, 45 documents | the tax rule falls back to the rate in the totals and asks the model again when it finds no rate; discounts are modelled; five invoices with discounts added | 5 of 5 | 43 of 45 |
-| 29 November, prompt v3 | the prompt explains continental number formats, where `2.357` means 2357; the model had read two German quantities as 2.357 and 1.876 | 5 of 5 | 45 of 45 |
+| [29 November](docs/evaluation/2026-11-29-gemini-3.5-flash-lite.md), prompt v3, 47 documents | the prompt explains continental number formats, where `2.357` means 2357; the model had read two German quantities as 2.357 and 1.876 | 5 of 5 | 47 of 47 |
 
 The v1 miss was a UK VAT invoice whose line rates the model left out, so the old tax rule had nothing to compare with and a deliberately wrong tax passed. The v2 misses were valid invoices sent to review because of the German quantities: the line rule caught the wrong numbers, so nothing was stored wrong, but a person would have had to look.
 
@@ -55,7 +56,7 @@ A comparison with `gemini-3.5-flash` is not in yet: its free tier allows 20 requ
 
 Full reports with per-field accuracy and every mistake: [docs/evaluation](docs/evaluation).
 
-The test set has 45 fictional documents made by [`tools/invoice-factory`](tools/invoice-factory): 34 regular invoices across five layouts and six countries, four of them with a discount, 5 with a deliberate arithmetic error, 3 image-only scans with tilt and noise, and 3 documents that are not invoices. Layouts differ in date formats (`03/11/2026`, `11/03/2026`, `3 November 2026`, `03.11.2026`), number formats (`£1,234.56`, `1.234,56 €`), where tax is shown and how long the invoice is (up to two pages). The ground truth is generated first and the PDF rendered from it, so every expected value is exact.
+The test set has 47 fictional documents made by [`tools/invoice-factory`](tools/invoice-factory): 35 regular invoices across five layouts and six countries, four of them with a discount and one a later invoice from an earlier supplier at higher prices, 5 with a deliberate arithmetic error, 4 image-only scans with tilt and noise, one of them a copy of an invoice already in the set, and 3 documents that are not invoices. Layouts differ in date formats (`03/11/2026`, `11/03/2026`, `3 November 2026`, `03.11.2026`), number formats (`£1,234.56`, `1.234,56 €`), where tax is shown and how long the invoice is (up to two pages). The ground truth is generated first and the PDF rendered from it, so every expected value is exact.
 
 ## How it works
 
@@ -105,9 +106,11 @@ Or run the API on your machine instead of Docker: `make db migrate run` (API doc
 | `GET /documents` | the user's documents of every status, filter by `status`, cursor pagination |
 | `GET /documents/{id}` | status, issues, token usage and the extracted invoice |
 | `GET /documents/{id}/file` | the original PDF |
+| `DELETE /documents/{id}` | delete a document, for example a duplicate |
 | `PUT /documents/{id}/invoice` | save a corrected invoice; the rules run again and the status follows |
-| `POST /documents/{id}/approve` | approve an invoice that passes every check |
+| `POST /documents/{id}/approve` | approve an invoice with no errors; warnings such as a price increase can be approved anyway |
 | `GET /invoices` | the user's invoices, filter by `status` and `supplier` |
+| `GET /prices/changes` | every unit price that changed between two invoices from one supplier |
 | `GET /invoices/export.csv` | the user's invoices as CSV, one row per line, filter by `status` |
 | `GET /health` | database check, no session needed |
 
@@ -155,7 +158,7 @@ apps/web/src/
   api/            typed client and types generated from the API schema
   components/ui/  buttons, cards, alerts
 tools/invoice-factory/   test set generator
-data/samples/     45 PDFs with ground truth
+data/samples/     47 PDFs with ground truth
 docs/             specs, decisions, evaluation reports
 ```
 
@@ -195,7 +198,7 @@ Web: unit tests for formatting money without floats, issue highlighting, the upl
 
 ## Roadmap
 
-- **Phase 2:** read a mailbox, detect duplicate invoices, alert on price changes per supplier and product, pause the graph for human approval.
+- **Phase 2:** duplicates and price changes are in; still to come are reading invoices from a mailbox and pausing the graph for human approval.
 - **Phase 3:** corrections fed back into the evaluation set, approval rules per supplier and amount, password reset.
 - **Phase 4:** chat over invoice data through predefined tool calls rather than free-form SQL.
 

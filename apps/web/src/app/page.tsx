@@ -6,7 +6,7 @@ import { ServerStatus } from "@/features/server/server-status";
 
 const RESULTS = [
   { value: "99.8%", label: "fields read correctly" },
-  { value: "45 of 45", label: "documents given the right status" },
+  { value: "47 of 47", label: "documents given the right status" },
   { value: "5 of 5", label: "deliberate arithmetic errors caught" },
   { value: "$0.20", label: "per 100 documents at list prices" },
 ];
@@ -56,7 +56,7 @@ export default function HomePage() {
 
         <section aria-labelledby="results" className="flex flex-col gap-4">
           <h2 id="results" className="text-sm font-semibold uppercase tracking-wide text-muted">
-            Measured on 45 test documents
+            Measured on 47 test documents
           </h2>
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
             {RESULTS.map((result) => (

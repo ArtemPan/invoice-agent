@@ -24,6 +24,17 @@ test("a visitor tries the demo, keeps their work and comes back", async ({ page 
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Approved and ready to export.")).toBeVisible();
 
+  await page.getByRole("link", { name: "Prices" }).click();
+  await expect(page.getByText("A1 poster, satin")).toBeVisible();
+
+  await page.getByRole("link", { name: "Documents" }).click();
+  await page.getByRole("link", { name: "047.pdf" }).click();
+  await expect(page.getByText("Possibly a duplicate")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete document" }).click();
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page.getByRole("link", { name: "047.pdf" })).toHaveCount(0);
+
   await page.getByRole("link", { name: "Create an account" }).click();
   const email = `e2e-${Date.now()}@example.com`;
   await page.getByLabel("Email").fill(email);

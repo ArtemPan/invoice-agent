@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, Pencil } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -18,7 +18,7 @@ import { InvoiceEditor } from "./invoice-editor";
 import { IssuesList } from "./issues-list";
 import { LineItems } from "./line-items";
 import { PdfFrame } from "./pdf-frame";
-import { useApprove } from "./queries";
+import { useApprove, useDeleteDocument } from "./queries";
 import { RunDetails } from "./run-details";
 
 export function DocumentScreen() {
@@ -52,8 +52,17 @@ function DocumentView({ document }: { document: DocumentDetail }) {
   const highlights = highlightsFor(document.issues);
   const [editing, setEditing] = useState(false);
   const approve = useApprove(document.id);
+  const remove = useDeleteDocument(document.id);
   const invoice = document.invoice;
   const canEdit = invoice !== null && EDITABLE.has(document.status) && !editing;
+  const hasErrors = document.issues.some((issue) => issue.severity === "error");
+  const canApprove = !editing && !hasErrors && (document.status === "valid" || document.status === "needs_review");
+
+  function confirmDelete() {
+    if (window.confirm(`Delete ${document.filename}? This cannot be undone.`)) {
+      remove.mutate();
+    }
+  }
 
   return (
     <>
@@ -67,14 +76,21 @@ function DocumentView({ document }: { document: DocumentDetail }) {
               <Pencil aria-hidden className="size-4" /> Edit
             </Button>
           ) : null}
-          {document.status === "valid" && !editing ? (
+          {canApprove ? (
             <Button onClick={() => approve.mutate()} disabled={approve.isPending}>
-              {approve.isPending ? <Spinner /> : <BadgeCheck aria-hidden className="size-4" />} Approve
+              {approve.isPending ? <Spinner /> : <BadgeCheck aria-hidden className="size-4" />}
+              {document.status === "needs_review" ? "Approve anyway" : "Approve"}
+            </Button>
+          ) : null}
+          {!editing ? (
+            <Button variant="ghost" aria-label="Delete document" onClick={confirmDelete} disabled={remove.isPending}>
+              <Trash2 aria-hidden className="size-4" />
             </Button>
           ) : null}
         </div>
       </div>
       {approve.error ? <Alert tone="error">{approve.error.message}</Alert> : null}
+      {remove.error ? <Alert tone="error">{remove.error.message}</Alert> : null}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="lg:sticky lg:top-6">
           <PdfFrame documentId={document.id} filename={document.filename} />
@@ -131,6 +147,14 @@ function Outcome({ document }: { document: DocumentDetail }) {
   }
   if (document.status === "approved") {
     return <Alert>Approved and ready to export.</Alert>;
+  }
+  if (document.status === "needs_review" && document.issues.every((issue) => issue.severity === "warning")) {
+    return (
+      <Alert>
+        The numbers add up, but something about this invoice needs a decision. Approve it anyway if it is expected, or
+        delete it if it is a duplicate.
+      </Alert>
+    );
   }
   if (document.status === "needs_review") {
     return <Alert>Compare the highlighted values with the PDF. Use Edit to correct what was read wrongly.</Alert>;

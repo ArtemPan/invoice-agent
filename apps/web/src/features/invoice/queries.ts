@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 import { api, unwrap } from "@/api/client";
 import type { DocumentDetail, InvoiceIn } from "@/api/types";
@@ -28,5 +29,18 @@ export function useApprove(id: string) {
   return useMutation({
     mutationFn: () => unwrap(api.POST("/documents/{document_id}/approve", { params: { path: { document_id: id } } })),
     onSuccess: store,
+  });
+}
+
+export function useDeleteDocument(id: string) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: () => unwrap(api.DELETE("/documents/{document_id}", { params: { path: { document_id: id } } })),
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: [...documentsKey, "detail", id] });
+      await queryClient.invalidateQueries({ queryKey: [...documentsKey, "list"] });
+      router.push("/documents");
+    },
   });
 }

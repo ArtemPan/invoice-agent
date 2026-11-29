@@ -21,3 +21,4 @@ export function isPending(status: DocumentStatus): boolean {
 }
 
 export type InvoiceIn = Schemas["InvoiceIn"];
+export type PriceChange = Schemas["PriceChangeOut"];
