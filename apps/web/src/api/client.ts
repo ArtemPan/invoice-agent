@@ -2,7 +2,9 @@ import createClient from "openapi-fetch";
 
 import type { paths } from "./schema";
 
-export const api = createClient<paths>({ baseUrl: "/api" });
+const baseUrl = typeof window === "undefined" ? "/api" : `${window.location.origin}/api`;
+
+export const api = createClient<paths>({ baseUrl, fetch: (request) => globalThis.fetch(request) });
 
 export class ApiError extends Error {
   constructor(

@@ -41,6 +41,9 @@ function DocumentRow({ document }: { document: DocumentSummary }) {
           {document.origin === "sample" ? (
             <span className="rounded bg-zinc-100 px-1.5 py-px text-zinc-600">example</span>
           ) : null}
+          {document.origin === "email" ? (
+            <span className="rounded bg-sky-50 px-1.5 py-px text-sky-700">by email</span>
+          ) : null}
         </div>
       </td>
       <td className="px-3 py-3">{invoice?.supplier_name ?? <span className="text-muted">-</span>}</td>

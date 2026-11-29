@@ -665,6 +665,68 @@
         }
       }
     },
+    "/inbox": {
+      "get": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Get Inbox",
+        "operationId": "get_inbox_inbox_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inbox/check": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Check Inbox",
+        "operationId": "check_inbox_inbox_check_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -769,6 +831,7 @@
         "type": "string",
         "enum": [
           "upload",
+          "email",
           "sample"
         ],
         "title": "DocumentOrigin"
@@ -997,6 +1060,79 @@
           "status"
         ],
         "title": "HealthOut"
+      },
+      "InboxMessageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "sender": {
+            "type": "string",
+            "title": "Sender"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "received_at",
+          "sender",
+          "subject",
+          "queued",
+          "outcome"
+        ],
+        "title": "InboxMessageOut"
+      },
+      "InboxOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/InboxMessageOut"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "address",
+          "messages"
+        ],
+        "title": "InboxOut"
       },
       "Invoice": {
         "properties": {

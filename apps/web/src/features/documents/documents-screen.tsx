@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { useMe } from "@/features/auth/queries";
+import { InboxCard } from "@/features/inbox/inbox-card";
 
 import { DocumentsTable } from "./documents-table";
 import { useDocuments } from "./queries";
@@ -27,6 +28,7 @@ export function DocumentsScreen() {
       </div>
 
       <UploadZone disabled={outOfUploads} />
+      <InboxCard />
       {outOfUploads ? (
         <Alert>You have used all your uploads for now. The examples below are still yours to explore.</Alert>
       ) : null}
