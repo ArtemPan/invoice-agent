@@ -112,3 +112,20 @@ async def test_waits_for_the_worker_instead_of_processing_a_document_twice(
 async def test_reports_an_unknown_document_on_request(committed_sessions: async_sessionmaker[AsyncSession]) -> None:
     with pytest.raises(DocumentNotFound):
         await processor(committed_sessions, MemoryFileStore(), FakeReader()).process(uuid.uuid4())
+
+
+async def test_flags_an_invoice_that_was_already_received(
+    committed_sessions: async_sessionmaker[AsyncSession], files: MemoryFileStore
+) -> None:
+    await submit(committed_sessions, files, b"%PDF-original")
+    await submit(committed_sessions, files, b"%PDF-scan of the same invoice")
+    reader = FakeReader(invoice_payload(), invoice_payload())
+    worker = processor(committed_sessions, files, reader)
+
+    first = await worker.process_next()
+    second = await worker.process_next()
+
+    assert first is not None and second is not None
+    assert first.status is DocumentStatus.VALID
+    assert second.status is DocumentStatus.NEEDS_REVIEW
+    assert [issue.code for issue in second.issues] == ["possible_duplicate"]

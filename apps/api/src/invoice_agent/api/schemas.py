@@ -6,6 +6,7 @@ from typing import Self
 from pydantic import BaseModel, EmailStr, Field
 
 from invoice_agent.accounts.users import User, UserKind
+from invoice_agent.invoices.history import PriceChange, PricePoint
 from invoice_agent.invoices.issues import Issue
 from invoice_agent.invoices.limits import Allowance
 from invoice_agent.invoices.models import Currency, Invoice
@@ -206,3 +207,39 @@ class InvoiceListOut(BaseModel):
 
 class HealthOut(BaseModel):
     status: str
+
+
+class PricePointOut(BaseModel):
+    document_id: uuid.UUID
+    invoice_number: str
+    issued: date
+    unit_price: Decimal
+
+    @classmethod
+    def from_point(cls, point: PricePoint) -> Self:
+        return cls(
+            document_id=point.document_id,
+            invoice_number=point.invoice_number,
+            issued=point.issued,
+            unit_price=point.unit_price,
+        )
+
+
+class PriceChangeOut(BaseModel):
+    supplier: str
+    description: str
+    currency: Currency
+    before: PricePointOut
+    after: PricePointOut
+    change_percent: Decimal
+
+    @classmethod
+    def from_change(cls, change: PriceChange) -> Self:
+        return cls(
+            supplier=change.supplier,
+            description=change.description,
+            currency=change.currency,
+            before=PricePointOut.from_point(change.before),
+            after=PricePointOut.from_point(change.after),
+            change_percent=round(change.share * 100, 1),
+        )

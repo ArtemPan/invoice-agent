@@ -109,6 +109,9 @@ class DocumentRepository:
         await self._session.flush()
         return len(copies)
 
+    async def delete(self, document_id: uuid.UUID) -> None:
+        await self._session.execute(delete(DocumentRow).where(DocumentRow.id == document_id))
+
     async def delete_owned(self, owner_id: uuid.UUID) -> int:
         result = await self._session.execute(
             delete(DocumentRow).where(DocumentRow.owner_id == owner_id).returning(DocumentRow.id)
@@ -131,12 +134,13 @@ class DocumentRepository:
         )
         return await self._require(document_id)
 
-    async def claim(self, document_id: uuid.UUID) -> DocumentRecord | None:
-        query = (
-            select(DocumentRow.id)
-            .where(DocumentRow.id == document_id, DocumentRow.status != DocumentStatus.PROCESSING)
-            .with_for_update(skip_locked=True)
+    async def claim(self, document_id: uuid.UUID, *, queued_only: bool = False) -> DocumentRecord | None:
+        claimable = (
+            DocumentRow.status == DocumentStatus.QUEUED
+            if queued_only
+            else DocumentRow.status != DocumentStatus.PROCESSING
         )
+        query = select(DocumentRow.id).where(DocumentRow.id == document_id, claimable).with_for_update(skip_locked=True)
         if await self._session.scalar(query) is None:
             return None
         await self._session.execute(

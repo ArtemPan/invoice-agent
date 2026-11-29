@@ -16,6 +16,8 @@ from invoice_agent.invoices.errors import (
     NotAPdf,
 )
 from invoice_agent.invoices.export import to_csv
+from invoice_agent.invoices.history import PriceChange, history_issues, price_changes
+from invoice_agent.invoices.issues import Severity
 from invoice_agent.invoices.limits import Allowance, UploadLimits, UploadPolicy
 from invoice_agent.invoices.models import Invoice
 from invoice_agent.invoices.records import DocumentRecord, DocumentSummary, InvoiceSummary
@@ -125,7 +127,9 @@ class DocumentService:
         if record.invoice is None or record.status not in EDITABLE:
             raise DocumentNotEditable(document_id)
         now = self._clock()
-        corrected = await self._documents.save_correction(record.id, invoice, validate(invoice, now.date()), now)
+        others = [other for other in await self._documents.list_with_invoices(self._owner.id) if other.id != record.id]
+        issues = validate(invoice, now.date()) + history_issues(invoice, others)
+        corrected = await self._documents.save_correction(record.id, invoice, issues, now)
         await self._session.commit()
         return corrected
 
@@ -133,11 +137,20 @@ class DocumentService:
         record = await self.get(document_id)
         if record.status is DocumentStatus.APPROVED:
             return record
-        if record.status is not DocumentStatus.VALID:
+        has_errors = any(issue.severity is Severity.ERROR for issue in record.issues)
+        if record.status not in (DocumentStatus.VALID, DocumentStatus.NEEDS_REVIEW) or has_errors:
             raise DocumentNotApprovable(document_id)
         approved = await self._documents.approve(record.id, self._clock())
         await self._session.commit()
         return approved
+
+    async def delete(self, document_id: uuid.UUID) -> None:
+        record = await self.get(document_id)
+        await self._documents.delete(record.id)
+        await self._session.commit()
+
+    async def price_changes(self) -> list[PriceChange]:
+        return price_changes(await self._documents.list_with_invoices(self._owner.id))
 
     async def export_csv(self, status: DocumentStatus | None = None) -> str:
         return to_csv(await self._documents.list_with_invoices(self._owner.id, status))

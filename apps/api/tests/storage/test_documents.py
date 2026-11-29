@@ -264,3 +264,11 @@ async def test_keeps_the_discount_and_the_totals_rate(session: AsyncSession) -> 
     saved = await documents.save_result(document_id, pipeline_result(DocumentStatus.VALID, invoice=invoice))
 
     assert saved.invoice == invoice
+
+
+async def test_claims_only_a_queued_document_when_asked(session: AsyncSession) -> None:
+    documents = DocumentRepository(session)
+    document_id = await add_document(documents)
+    await documents.mark_failed(document_id, "finished elsewhere")
+
+    assert await documents.claim(document_id, queued_only=True) is None

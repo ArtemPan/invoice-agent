@@ -7,7 +7,7 @@ from invoice_agent.accounts.passwords import Passwords
 from invoice_agent.api.container import Container
 from invoice_agent.api.errors import register_error_handlers
 from invoice_agent.api.origins import guard_origins
-from invoice_agent.api.routes import auth, documents, health, invoices
+from invoice_agent.api.routes import auth, documents, health, invoices, prices
 from invoice_agent.config import Settings
 from invoice_agent.extraction.pipeline import ExtractionPipeline
 from invoice_agent.invoices.processing import DocumentProcessor
@@ -64,5 +64,6 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(documents.router)
     app.include_router(invoices.router)
+    app.include_router(prices.router)
     app.include_router(health.router)
     return app

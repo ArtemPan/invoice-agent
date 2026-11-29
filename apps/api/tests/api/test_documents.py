@@ -148,3 +148,15 @@ async def test_explains_why_a_document_cannot_be_approved_or_corrected(client: h
 
     assert (approve.status_code, approve.json()["error"]["code"]) == (409, "document_not_approvable")
     assert (correct.status_code, correct.json()["error"]["code"]) == (422, "invalid_request")
+
+
+async def test_deletes_a_document_and_lists_price_changes(client: httpx.AsyncClient) -> None:
+    document_id = (await client.post("/documents", files=upload(PDF))).json()["id"]
+
+    deleted = await client.delete(f"/documents/{document_id}")
+    after = await client.get(f"/documents/{document_id}")
+    changes = await client.get("/prices/changes")
+
+    assert deleted.status_code == 204
+    assert after.status_code == 404
+    assert changes.json() == []

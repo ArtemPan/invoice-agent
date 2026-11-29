@@ -37,6 +37,11 @@ async def get_document(document_id: uuid.UUID, service: DocumentServiceDep) -> D
     return DocumentOut.from_record(await service.get(document_id))
 
 
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_document(document_id: uuid.UUID, service: DocumentServiceDep) -> None:
+    await service.delete(document_id)
+
+
 @router.put("/{document_id}/invoice")
 async def correct_invoice(document_id: uuid.UUID, invoice: InvoiceIn, service: DocumentServiceDep) -> DocumentOut:
     return DocumentOut.from_record(await service.correct(document_id, invoice.to_invoice()))

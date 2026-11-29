@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -14,7 +15,7 @@ from invoice_agent.invoices.statuses import DocumentStatus
 from invoice_agent.llm.reader import TokenUsage
 from invoice_agent.storage.documents import DocumentRepository
 from tests.doubles import MemoryFileStore
-from tests.factories import add_user, make_invoice
+from tests.factories import add_user, make_invoice, make_line_item
 
 WRONG_TOTAL = make_invoice(total=Decimal("1400.00"))
 
@@ -132,3 +133,41 @@ async def test_exports_only_the_requested_status(session: AsyncSession, owner: U
 
     assert len(rows) == 3
     assert all(row.split(",")[1] == "approved" for row in rows[1:])
+
+
+async def test_warnings_from_history_can_be_approved_anyway(session: AsyncSession, owner: User) -> None:
+    documents = service(session, owner)
+    await processed(session, owner, make_invoice())
+    second = await processed(session, owner, make_invoice())
+
+    flagged = await documents.correct(second, make_invoice())
+    approved = await documents.approve(second)
+
+    assert flagged.status is DocumentStatus.NEEDS_REVIEW
+    assert [issue.code for issue in flagged.issues] == ["possible_duplicate"]
+    assert approved.status is DocumentStatus.APPROVED
+
+
+async def test_deletes_a_document_for_its_owner_only(session: AsyncSession, owner: User) -> None:
+    document_id = await processed(session, owner, make_invoice())
+
+    with pytest.raises(DocumentNotFound):
+        await service(session, await add_user(session)).delete(document_id)
+    await service(session, owner).delete(document_id)
+
+    with pytest.raises(DocumentNotFound):
+        await service(session, owner).get(document_id)
+
+
+async def test_lists_price_changes_across_invoices(session: AsyncSession, owner: User) -> None:
+    await processed(session, owner, make_invoice(issue_date=date(2026, 10, 1)))
+    raised = make_line_item(unit_price=Decimal("495.00"), amount=Decimal("990.00"))
+    await processed(session, owner, make_invoice(invoice_number="INV-2000", line_items=(raised,)))
+
+    [change] = await service(session, owner).price_changes()
+
+    assert (change.description, change.before.unit_price, change.after.unit_price) == (
+        "Standing desk",
+        Decimal("450.00"),
+        Decimal("495.00"),
+    )
