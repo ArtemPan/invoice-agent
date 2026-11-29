@@ -4,6 +4,8 @@
 
 **Live demo: [invoice-agent-jet.vercel.app](https://invoice-agent-jet.vercel.app)**. Try it as a guest, no sign-up needed. The server runs on a free plan and sleeps when idle, so the first visit can take up to a minute.
 
+![A guest uploads an invoice with a wrong subtotal; the model reads it, the rules catch the error and the value is highlighted with the reason](docs/media/demo.gif)
+
 Reads supplier invoices from PDF with an LLM, checks every number with plain rules, asks the model to look again when something does not add up, and stores the result in Postgres. Accuracy is measured on a generated test set with exact answers, so the numbers below are measured, not claimed.
 
 A web app shows each document next to what was read from it, with the values that failed a check highlighted. Visitors can try it as a guest in one click.
