@@ -62,7 +62,7 @@ class MailIngest:
                     await self._take(mail)
                 except Exception:
                     log.exception("could not take mail %s", mail.uid)
-            await self._mailbox.discard([mail.uid for mail in mails])
+            await self._mailbox.discard(mails)
             return len(mails)
 
     async def _take(self, raw: RawMail) -> None:

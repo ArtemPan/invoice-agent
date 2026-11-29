@@ -1,5 +1,6 @@
 import asyncio
 import imaplib
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -11,19 +12,28 @@ INBOX = "INBOX"
 class RawMail:
     uid: str
     content: bytes
+    folder: str = INBOX
 
 
 class Mailbox(Protocol):
     async def collect(self, limit: int) -> list[RawMail]: ...
 
-    async def discard(self, uids: Sequence[str]) -> None: ...
+    async def discard(self, mails: Sequence[RawMail]) -> None: ...
+
+
+def special_folder(listing: Sequence[bytes], flag: bytes) -> str | None:
+    for line in listing:
+        if flag in line.split(b")")[0]:
+            return line.rsplit(b' "/" ', 1)[-1].strip().strip(b'"').decode()
+    return None
 
 
 def trash_folder(listing: Sequence[bytes]) -> str | None:
-    for line in listing:
-        if b"\\Trash" in line:
-            return line.rsplit(b' "/" ', 1)[-1].strip().strip(b'"').decode()
-    return None
+    return special_folder(listing, b"\\Trash")
+
+
+def junk_folder(listing: Sequence[bytes]) -> str | None:
+    return special_folder(listing, b"\\Junk")
 
 
 def content_of(fetched: object) -> bytes | None:
@@ -32,6 +42,10 @@ def content_of(fetched: object) -> bytes | None:
             return body
         case _:
             return None
+
+
+def quoted(folder: str) -> str:
+    return f'"{folder}"'
 
 
 class ImapMailbox:
@@ -43,41 +57,48 @@ class ImapMailbox:
     async def collect(self, limit: int) -> list[RawMail]:
         return await asyncio.to_thread(self._collect, limit)
 
-    async def discard(self, uids: Sequence[str]) -> None:
-        if uids:
-            await asyncio.to_thread(self._discard, list(uids))
+    async def discard(self, mails: Sequence[RawMail]) -> None:
+        if mails:
+            await asyncio.to_thread(self._discard, list(mails))
 
-    def _connect(self) -> imaplib.IMAP4_SSL:
+    def _connect(self) -> tuple[imaplib.IMAP4_SSL, list[bytes]]:
         connection = imaplib.IMAP4_SSL(self._host)
         connection.login(self._user, self._password)
-        connection.select(INBOX)
-        return connection
+        _, listing = connection.list()
+        return connection, [line for line in listing if isinstance(line, bytes)]
 
     def _collect(self, limit: int) -> list[RawMail]:
-        connection = self._connect()
+        connection, listing = self._connect()
         try:
-            _, found = connection.uid("SEARCH", "ALL")
-            uids = [uid.decode() for uid in bytes(found[0] or b"").split()][:limit]
             mails: list[RawMail] = []
-            for uid in uids:
-                _, fetched = connection.uid("FETCH", uid, "(RFC822)")
-                body = content_of(fetched[0])
-                if body is not None:
-                    mails.append(RawMail(uid, body))
+            for folder in [INBOX, *filter(None, [junk_folder(listing)])]:
+                if len(mails) >= limit:
+                    break
+                connection.select(quoted(folder))
+                _, found = connection.uid("SEARCH", "ALL")
+                for uid in [uid.decode() for uid in bytes(found[0] or b"").split()][: limit - len(mails)]:
+                    _, fetched = connection.uid("FETCH", uid, "(RFC822)")
+                    body = content_of(fetched[0])
+                    if body is not None:
+                        mails.append(RawMail(uid, body, folder))
             return mails
         finally:
             connection.logout()
 
-    def _discard(self, uids: list[str]) -> None:
-        connection = self._connect()
+    def _discard(self, mails: list[RawMail]) -> None:
+        by_folder: defaultdict[str, list[str]] = defaultdict(list)
+        for mail in mails:
+            by_folder[mail.folder].append(mail.uid)
+        connection, listing = self._connect()
         try:
-            _, listing = connection.list()
-            trash = trash_folder([line for line in listing if isinstance(line, bytes)])
-            for uid in uids:
-                if trash is not None:
-                    connection.uid("MOVE", uid, f'"{trash}"')
-                else:
-                    connection.uid("STORE", uid, "+FLAGS", "(\\Deleted)")
-            connection.expunge()
+            trash = trash_folder(listing)
+            for folder, uids in by_folder.items():
+                connection.select(quoted(folder))
+                for uid in uids:
+                    if trash is not None:
+                        connection.uid("MOVE", uid, quoted(trash))
+                    else:
+                        connection.uid("STORE", uid, "+FLAGS", "(\\Deleted)")
+                connection.expunge()
         finally:
             connection.logout()
