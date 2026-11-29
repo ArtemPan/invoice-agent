@@ -15,40 +15,47 @@ Part of a larger accounts payable assistant: mailbox ingestion, price change ale
 ## What it does
 
 - **Reads invoices as they are.** Gemini reads the PDF directly, including scans, and returns a typed answer: the document kind and, for invoices, number, dates, parties, tax IDs, line items and totals.
-- **Checks the arithmetic itself.** Quantity times price, the sum of lines, tax per line rate, subtotal plus tax. Tax rounded per line and tax rounded once are both accepted, because suppliers do both.
+- **Checks the arithmetic itself.** Quantity times price, the sum of lines, tax per line rate or at the rate printed in the totals, discounts taken off before tax, and the total. Tax rounded per line and tax rounded once are both accepted, because suppliers do both.
 - **Repairs targeted mistakes.** When a rule fails, the model gets the document again with its previous answer and the exact problems ("line 3: 3 × 75.00 is 225.00, the invoice says 250.00"). One repair at most; what remains goes to review.
 - **Rejects what is not an invoice.** Quotes, credit notes and newsletters are recognised and set aside instead of becoming bad data.
 - **Never loses money to floats.** Amounts are strings in the model's schema, `Decimal` in the code and `NUMERIC` in the database.
 - **Queues work safely.** Uploads return straight away; a worker claims documents with `SELECT ... FOR UPDATE SKIP LOCKED`, so several instances never process the same file, and interrupted work goes back to the queue on restart.
 - **Shows its work.** The web app draws the PDF beside the extracted fields and highlights the exact value a rule disagreed with, for example the third line's amount or the total.
+- **Lets a person finish the job.** Every field and line can be corrected in the browser and is checked again on save; invoices that pass can be approved and exported to CSV, one row per line.
 - **Runs as a public demo for free.** Guests start with seven worked examples and three uploads; members sign in with email and password. Per-user and app-wide daily limits keep visitors from using up the Gemini free quota.
 
 ## Evaluation
 
-Measured on 28 November 2026 with `gemini-3.5-flash-lite` on the free tier ([full report](docs/evaluation/2026-11-28-gemini-3.5-flash-lite.md)):
+Measured on 29 November 2026 with `gemini-3.5-flash-lite` on the free tier, prompt v3 ([full report](docs/evaluation/2026-11-29-gemini-3.5-flash-lite.md)):
 
 | Metric | Result |
 | --- | --- |
-| Fields extracted correctly | 99.7% (1520 of 1525) |
-| Invoices with every field correct | 35 of 37 |
-| Final status as expected | 39 of 40 |
-| Document type recognised (invoice, credit note, other) | 40 of 40 |
-| Invoices with a deliberate error sent to review | 3 of 4 |
+| Fields extracted correctly | 99.8% (1765 of 1769) |
+| Invoices with every field correct | 39 of 42 |
+| Final status as expected | 45 of 45 |
+| Document type recognised (invoice, credit note, other) | 45 of 45 |
+| Invoices with a deliberate error sent to review | 5 of 5 |
 | Technical failures | 0 |
 | Median time per document | 12 s on the free tier |
-| Estimated cost per 100 documents at list prices | $0.18 |
+| Estimated cost per 100 documents at list prices | $0.20 |
 
-What the run found:
+Every amount, quantity, rate and date was read correctly. The four wrong fields are text: a zero read as the letter O in two postcodes (`L0 5HG` as `Lo 5HG`), and on one scan the supplier `Brunswijk` read as `Brunswick`, in its name and email. None of them changes a status or a number.
 
-- On one scan the model read the postcode `L0 5HG` as `Lo 5HG`, the classic zero and letter O confusion.
-- On one UK VAT invoice the model left out the line tax rates, so the tax rule had nothing to check and a deliberately wrong tax total passed. This is the one wrong final status, and it is listed under [Limitations](#limitations).
-- In an earlier run the model read a German-format quantity `2.357` as 2.357 instead of 2357. The line rule caught it (quantity times price did not match the amount) and the invoice went to review instead of being stored wrong, which is exactly what the rules are for.
+How the numbers got here, each step found by the evaluation itself:
+
+| Run | What changed | Errors caught | Statuses right |
+| --- | --- | --- | --- |
+| [28 November](docs/evaluation/2026-11-28-gemini-3.5-flash-lite.md), prompt v1, 40 documents | | 3 of 4 | 39 of 40 |
+| 29 November, prompt v2, 45 documents | the tax rule falls back to the rate in the totals and asks the model again when it finds no rate; discounts are modelled; five invoices with discounts added | 5 of 5 | 43 of 45 |
+| 29 November, prompt v3 | the prompt explains continental number formats, where `2.357` means 2357; the model had read two German quantities as 2.357 and 1.876 | 5 of 5 | 45 of 45 |
+
+The v1 miss was a UK VAT invoice whose line rates the model left out, so the old tax rule had nothing to compare with and a deliberately wrong tax passed. The v2 misses were valid invoices sent to review because of the German quantities: the line rule caught the wrong numbers, so nothing was stored wrong, but a person would have had to look.
 
 A comparison with `gemini-3.5-flash` is not in yet: its free tier allows 20 requests a day and a full run needs about 45. Because the evaluation caches every successful answer, running `make eval model=gemini-3.5-flash` on three consecutive days completes it without repeating any request.
 
 Full reports with per-field accuracy and every mistake: [docs/evaluation](docs/evaluation).
 
-The test set has 40 fictional documents made by [`tools/invoice-factory`](tools/invoice-factory): 30 regular invoices across five layouts and six countries, 4 with a deliberate arithmetic error, 3 image-only scans with tilt and noise, and 3 documents that are not invoices. Layouts differ in date formats (`03/11/2026`, `11/03/2026`, `3 November 2026`, `03.11.2026`), number formats (`£1,234.56`, `1.234,56 €`), where tax is shown and how long the invoice is (up to two pages). The ground truth is generated first and the PDF rendered from it, so every expected value is exact.
+The test set has 45 fictional documents made by [`tools/invoice-factory`](tools/invoice-factory): 34 regular invoices across five layouts and six countries, four of them with a discount, 5 with a deliberate arithmetic error, 3 image-only scans with tilt and noise, and 3 documents that are not invoices. Layouts differ in date formats (`03/11/2026`, `11/03/2026`, `3 November 2026`, `03.11.2026`), number formats (`£1,234.56`, `1.234,56 €`), where tax is shown and how long the invoice is (up to two pages). The ground truth is generated first and the PDF rendered from it, so every expected value is exact.
 
 ## How it works
 
@@ -98,7 +105,10 @@ Or run the API on your machine instead of Docker: `make db migrate run` (API doc
 | `GET /documents` | the user's documents of every status, filter by `status`, cursor pagination |
 | `GET /documents/{id}` | status, issues, token usage and the extracted invoice |
 | `GET /documents/{id}/file` | the original PDF |
+| `PUT /documents/{id}/invoice` | save a corrected invoice; the rules run again and the status follows |
+| `POST /documents/{id}/approve` | approve an invoice that passes every check |
 | `GET /invoices` | the user's invoices, filter by `status` and `supplier` |
+| `GET /invoices/export.csv` | the user's invoices as CSV, one row per line, filter by `status` |
 | `GET /health` | database check, no session needed |
 
 Everything except `/health` and `/auth/*` needs a session, and every user sees only their own documents.
@@ -145,7 +155,7 @@ apps/web/src/
   api/            typed client and types generated from the API schema
   components/ui/  buttons, cards, alerts
 tools/invoice-factory/   test set generator
-data/samples/     40 PDFs with ground truth
+data/samples/     45 PDFs with ground truth
 docs/             specs, decisions, evaluation reports
 ```
 
@@ -177,8 +187,8 @@ Web: unit tests for formatting money without floats, issue highlighting, the upl
 
 - No password reset or email verification yet; both need an email provider and come with phase 3.
 - English-language invoices in USD, EUR and GBP. Other currencies are reported as unreadable.
-- Discounts shown only in the totals are not modelled; such an invoice fails the total check and goes to review.
-- The tax check needs line rates. When the model misses them, a wrong tax total can pass (sample 033 in the evaluation). Checking against the single rate printed in the totals would close this gap.
+- One discount on the whole invoice is modelled. Several discounts, surcharges or deposits in the totals are not, so such an invoice fails the total check and goes to review.
+- An invoice that charges tax without printing any rate cannot be checked and always goes to review.
 - Model answers are not fully deterministic even at temperature 0, so single runs vary by a field or two.
 - Files are stored in Postgres behind a small interface, ready to be swapped for object storage when volume grows.
 - The test set is generated. It covers layout, formats and scans well, but real supplier documents are messier; the evaluation command works on any folder of PDFs with ground truth files.
@@ -186,7 +196,7 @@ Web: unit tests for formatting money without floats, issue highlighting, the upl
 ## Roadmap
 
 - **Phase 2:** read a mailbox, detect duplicate invoices, alert on price changes per supplier and product, pause the graph for human approval.
-- **Phase 3:** review and approval in the web app, corrections fed back into the evaluation set, password reset.
+- **Phase 3:** corrections fed back into the evaluation set, approval rules per supplier and amount, password reset.
 - **Phase 4:** chat over invoice data through predefined tool calls rather than free-form SQL.
 
 All companies and people in the samples are fictional.

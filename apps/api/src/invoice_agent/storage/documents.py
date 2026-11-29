@@ -2,7 +2,7 @@ import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
-from sqlalchemy import ColumnElement, func, select, tuple_, update
+from sqlalchemy import ColumnElement, delete, func, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -108,6 +108,12 @@ class DocumentRepository:
         self._session.add_all(copies)
         await self._session.flush()
         return len(copies)
+
+    async def delete_owned(self, owner_id: uuid.UUID) -> int:
+        result = await self._session.execute(
+            delete(DocumentRow).where(DocumentRow.owner_id == owner_id).returning(DocumentRow.id)
+        )
+        return len(result.all())
 
     async def claim_next_queued(self) -> DocumentRecord | None:
         query = (

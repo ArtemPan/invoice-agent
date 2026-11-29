@@ -75,3 +75,18 @@ async def test_seeds_the_showcase_once(tmp_path: Path, committed_sessions: async
     assert {record.owner_id for record in first} == {SHOWCASE_USER_ID}
     assert first == again
     assert len(reader.calls) == len(SHOWCASE_SAMPLES)
+
+
+async def test_replaces_the_showcase_without_touching_guest_copies(
+    tmp_path: Path, committed_sessions: async_sessionmaker[AsyncSession]
+) -> None:
+    for sample in SHOWCASE_SAMPLES:
+        (tmp_path / f"{sample}.pdf").write_bytes(f"%PDF-{sample}".encode())
+    reader = FakeReader(*[invoice_payload() for _ in range(len(SHOWCASE_SAMPLES) * 2)])
+
+    async with open_runtime(settings(), reader) as runtime:
+        first = await seed(tmp_path, runtime)
+        replaced = await seed(tmp_path, runtime, replace=True)
+
+    assert {record.id for record in first}.isdisjoint(record.id for record in replaced)
+    assert len(reader.calls) == len(SHOWCASE_SAMPLES) * 2
