@@ -67,6 +67,8 @@ INVOICE_FIELDS: tuple[Field[Invoice], ...] = (
     Field[Invoice]("customer.address", lambda invoice: invoice.customer.address, same_address),
     Field[Invoice]("customer.tax_id", lambda invoice: invoice.customer.tax_id, same_identifier),
     Field[Invoice]("subtotal", lambda invoice: invoice.subtotal, same_value),
+    Field[Invoice]("discount", lambda invoice: invoice.discount, same_value),
+    Field[Invoice]("tax_rate", lambda invoice: invoice.tax_rate, same_value),
     Field[Invoice]("tax_total", lambda invoice: invoice.tax_total, same_value),
     Field[Invoice]("total", lambda invoice: invoice.total, same_value),
 )

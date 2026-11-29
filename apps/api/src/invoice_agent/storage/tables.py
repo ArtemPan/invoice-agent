@@ -131,6 +131,8 @@ class InvoiceRow(Base):
     customer_tax_id: Mapped[str | None] = mapped_column(String(50))
     customer_email: Mapped[str | None] = mapped_column(String(255))
     subtotal: Mapped[Decimal] = mapped_column(MONEY)
+    discount: Mapped[Decimal | None] = mapped_column(MONEY)
+    tax_rate: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     tax_total: Mapped[Decimal] = mapped_column(MONEY)
     total: Mapped[Decimal] = mapped_column(MONEY)
 

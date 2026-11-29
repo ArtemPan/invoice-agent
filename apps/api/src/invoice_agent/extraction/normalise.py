@@ -1,7 +1,7 @@
 from typing import Any
 
 from invoice_agent.extraction.fields import FieldReader
-from invoice_agent.extraction.parsing import parse_currency, parse_date, parse_decimal, parse_text
+from invoice_agent.extraction.parsing import parse_currency, parse_date, parse_decimal, parse_discount, parse_text
 from invoice_agent.extraction.schema import ExtractedInvoice, ExtractedLineItem, ExtractedParty
 from invoice_agent.invoices.issues import Issue
 from invoice_agent.invoices.models import Invoice
@@ -22,6 +22,8 @@ def normalise(extracted: ExtractedInvoice) -> Invoice | list[Issue]:
         "customer": _party(fields, "customer", extracted.customer),
         "line_items": tuple(_line_item(fields, index, line) for index, line in enumerate(extracted.line_items)),
         "subtotal": fields.required("subtotal", extracted.subtotal, parse_decimal),
+        "discount": fields.optional("discount", extracted.discount, parse_discount),
+        "tax_rate": fields.optional("tax_rate", extracted.tax_rate, parse_decimal),
         "tax_total": fields.required("tax_total", extracted.tax_total, parse_decimal),
         "total": fields.required("total", extracted.total, parse_decimal),
     }

@@ -40,3 +40,7 @@ def parse_currency(raw: str) -> Currency:
         return Currency(value.upper())
     except ValueError:
         raise ParseError(f"{raw!r} is not a supported currency") from None
+
+
+def parse_discount(text: str) -> Decimal:
+    return abs(parse_decimal(text))

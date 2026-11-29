@@ -14,4 +14,5 @@ Rules:
 - The supplier is the company that issued the invoice and will be paid. The customer is the company being billed.
 - List every line item in the order printed, including shipping or service charges shown as lines.
 - Line amount means the line total before tax.
-- A tax rate belongs to a line only when the line itself shows it. When the rate appears only in the totals, leave the line tax rate empty.
+- A tax rate belongs to a line only when the line itself shows it. When the rate appears only in the totals, leave the line tax rate empty and put it in the invoice tax rate instead.
+- The subtotal is the sum of the lines before any discount. A discount on the whole invoice, usually shown between the subtotal and the tax, goes in the discount field as a positive amount.

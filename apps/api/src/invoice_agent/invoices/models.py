@@ -40,5 +40,11 @@ class Invoice(DomainModel):
     customer: Party
     line_items: tuple[LineItem, ...] = Field(min_length=1)
     subtotal: Decimal
+    discount: Decimal | None = None
+    tax_rate: Decimal | None = None
     tax_total: Decimal
     total: Decimal
+
+    @property
+    def taxable_amount(self) -> Decimal:
+        return self.subtotal - (self.discount or Decimal(0))

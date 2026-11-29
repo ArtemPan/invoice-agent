@@ -4,13 +4,8 @@ from invoice_agent.invoices.money import amounts_match
 
 
 def check(invoice: Invoice) -> list[Issue]:
-    expected = invoice.subtotal + invoice.tax_total
+    expected = invoice.taxable_amount + invoice.tax_total
     if amounts_match(invoice.total, expected):
         return []
-    return [
-        Issue.error(
-            "total_mismatch",
-            "total",
-            f"subtotal plus tax is {expected}, the invoice says {invoice.total}",
-        )
-    ]
+    explained = f"subtotal less the {invoice.discount} discount plus tax" if invoice.discount else "subtotal plus tax"
+    return [Issue.error("total_mismatch", "total", f"{explained} is {expected}, the invoice says {invoice.total}")]

@@ -45,3 +45,12 @@ def test_every_field_is_wrong_when_nothing_was_extracted() -> None:
     checks = compare_invoice(make_invoice(), None)
 
     assert checks and not any(check.correct for check in checks)
+
+
+def test_scores_the_discount_and_the_totals_rate() -> None:
+    expected = make_invoice(discount=Decimal("120.00"), tax_rate=Decimal("20"))
+    missed = make_invoice()
+
+    wrong = {check.field for check in compare_invoice(expected, missed) if not check.correct}
+
+    assert wrong == {"discount", "tax_rate"}

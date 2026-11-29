@@ -1,6 +1,7 @@
 import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -251,3 +252,15 @@ async def test_claims_a_named_document_unless_someone_is_processing_it(session: 
 
     assert claimed is not None and claimed.status is DocumentStatus.PROCESSING
     assert await documents.claim(document_id) is None
+
+
+async def test_keeps_the_discount_and_the_totals_rate(session: AsyncSession) -> None:
+    documents = DocumentRepository(session)
+    document_id = await add_document(documents)
+    invoice = make_invoice(
+        discount=Decimal("120.00"), tax_rate=Decimal("20"), tax_total=Decimal("216.00"), total=Decimal("1296.00")
+    )
+
+    saved = await documents.save_result(document_id, pipeline_result(DocumentStatus.VALID, invoice=invoice))
+
+    assert saved.invoice == invoice

@@ -33,7 +33,20 @@ class ExtractedInvoice(BaseModel):
     supplier: ExtractedParty | None = Field(default=None, description="The company that issued the invoice.")
     customer: ExtractedParty | None = Field(default=None, description="The company being billed.")
     line_items: list[ExtractedLineItem] = Field(default_factory=list[ExtractedLineItem])
-    subtotal: str | None = Field(default=None, description=f"Total before tax. {AMOUNT_HINT}")
+    subtotal: str | None = Field(
+        default=None, description=f"Sum of the line amounts, before any discount and tax. {AMOUNT_HINT}"
+    )
+    discount: str | None = Field(
+        default=None,
+        description=(
+            f"Discount on the whole invoice shown in the totals, as a positive amount. Empty when there is none. "
+            f"{AMOUNT_HINT}"
+        ),
+    )
+    tax_rate: str | None = Field(
+        default=None,
+        description="Tax rate printed in the totals in percent, e.g. 19. Empty when the totals show no rate.",
+    )
     tax_total: str | None = Field(default=None, description=f"Total tax. {AMOUNT_HINT}")
     total: str | None = Field(default=None, description=f"Amount due including tax. {AMOUNT_HINT}")
 

@@ -25,6 +25,8 @@ def invoice_to_row(invoice: Invoice) -> InvoiceRow:
         customer_tax_id=invoice.customer.tax_id,
         customer_email=invoice.customer.email,
         subtotal=invoice.subtotal,
+        discount=invoice.discount,
+        tax_rate=invoice.tax_rate,
         tax_total=invoice.tax_total,
         total=invoice.total,
         line_items=[line_item_to_row(line, position) for position, line in enumerate(invoice.line_items)],
@@ -78,6 +80,8 @@ def invoice_from_row(row: InvoiceRow) -> Invoice:
             for line in row.line_items
         ),
         subtotal=row.subtotal,
+        discount=row.discount,
+        tax_rate=row.tax_rate,
         tax_total=row.tax_total,
         total=row.total,
     )

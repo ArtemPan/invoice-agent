@@ -54,9 +54,15 @@ export function LineItems({ invoice, highlights }: { invoice: Invoice; highlight
 }
 
 function Totals({ invoice, highlights }: { invoice: Invoice; highlights: Highlights }) {
+  const discount = invoice.discount ? [{ field: "discount", label: "Discount", amount: `-${invoice.discount}` }] : [];
   const rows = [
     { field: "subtotal", label: "Subtotal", amount: invoice.subtotal },
-    { field: "tax_total", label: "Tax", amount: invoice.tax_total },
+    ...discount,
+    {
+      field: "tax_total",
+      label: invoice.tax_rate ? `Tax (${formatQuantity(invoice.tax_rate)}%)` : "Tax",
+      amount: invoice.tax_total,
+    },
     { field: "total", label: "Total", amount: invoice.total },
   ];
   return (

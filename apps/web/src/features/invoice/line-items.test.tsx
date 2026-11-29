@@ -59,3 +59,22 @@ describe("LineItems", () => {
     expect(screen.getByText("570.82 GBP")).not.toHaveAttribute("data-severity");
   });
 });
+
+describe("Totals", () => {
+  it("shows a discount and the rate printed in the totals", () => {
+    const discounted: Invoice = {
+      ...invoice,
+      line_items: invoice.line_items.map((line) => ({ ...line, tax_rate: null })),
+      discount: "57.08",
+      tax_rate: "20.00",
+      tax_total: "102.75",
+      total: "616.49",
+    };
+
+    render(<LineItems invoice={discounted} highlights={highlightsFor([])} />);
+
+    expect(screen.getByText("Discount")).toBeInTheDocument();
+    expect(screen.getByText("-57.08 GBP")).toBeInTheDocument();
+    expect(screen.getByText("Tax (20%)")).toBeInTheDocument();
+  });
+});

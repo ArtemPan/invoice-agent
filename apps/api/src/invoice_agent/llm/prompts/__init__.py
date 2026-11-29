@@ -2,7 +2,7 @@ from functools import cache
 from importlib.resources import files
 from string import Template
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 
 @cache

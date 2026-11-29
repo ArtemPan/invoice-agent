@@ -294,6 +294,10 @@ export interface components {
             line_items: components["schemas"]["LineItem"][];
             /** Subtotal */
             subtotal: string;
+            /** Discount */
+            discount?: string | null;
+            /** Tax Rate */
+            tax_rate?: string | null;
             /** Tax Total */
             tax_total: string;
             /** Total */
