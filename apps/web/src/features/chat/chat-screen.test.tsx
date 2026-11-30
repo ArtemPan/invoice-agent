@@ -59,6 +59,22 @@ describe("ChatScreen", () => {
     expect(items).toEqual(["032 from Roche", "046 from Clark, Newman and Johnson"]);
   });
 
+  it("ignores stray markers and dash bullets in the answer", async () => {
+    answer(200, {
+      answer: "–\n- 033 from Allen, Pearson and Jackson\n– 046 from Clark, Newman and Johnson",
+      steps: [],
+      documents: [],
+    });
+    renderChat();
+
+    await userEvent.type(screen.getByLabelText("Your question"), "Anything wrong?{Enter}");
+
+    await screen.findByText("033 from Allen, Pearson and Jackson");
+    const items = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(items).toEqual(["033 from Allen, Pearson and Jackson", "046 from Clark, Newman and Johnson"]);
+    expect(screen.queryByText("–")).not.toBeInTheDocument();
+  });
+
   it("explains when the assistant cannot answer", async () => {
     answer(429, { error: { code: "chat_limit_reached", message: "you have asked 20 questions in the last 24 hours" } });
     renderChat();

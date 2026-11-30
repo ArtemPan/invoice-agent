@@ -1,11 +1,15 @@
 type Block = { kind: "paragraph"; lines: string[] } | { kind: "list"; items: string[] };
 
-const ITEM = /^\s*[-*•]\s+/;
+const ITEM = /^\s*[-*•–—]\s+/;
+const BARE_MARKER = /^\s*[-*•–—]\s*$/;
 
 export function blocksOf(text: string): Block[] {
   const blocks: Block[] = [];
   for (const line of text.split("\n")) {
     const last = blocks.at(-1);
+    if (BARE_MARKER.test(line)) {
+      continue;
+    }
     if (!line.trim()) {
       blocks.push({ kind: "paragraph", lines: [] });
     } else if (ITEM.test(line)) {
