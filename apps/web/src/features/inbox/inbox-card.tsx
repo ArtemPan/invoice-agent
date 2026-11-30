@@ -66,6 +66,11 @@ export function InboxCard() {
           </Button>
         </div>
       </div>
+      <p className="border-t border-line bg-canvas/60 px-5 py-2.5 text-xs text-muted">
+        The mailbox is read about once a minute, spam folder included. The free server sleeps when nobody visits, so
+        keep this page open after sending: it keeps the server awake, and the invoice usually appears within a minute or
+        two. Press Check mail now to read it straight away.
+      </p>
       {check.error ? (
         <div className="px-5 pb-4">
           <Alert tone="error">{check.error.message}</Alert>

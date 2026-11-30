@@ -9,6 +9,7 @@ export const FILTERS: readonly (DocumentStatus | undefined)[] = [
   undefined,
   "needs_review",
   "valid",
+  "approved",
   "rejected",
   "failed",
 ];
