@@ -1118,6 +1118,18 @@
             ],
             "title": "Address"
           },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
           "messages": {
             "items": {
               "$ref": "#/components/schemas/InboxMessageOut"
@@ -1130,6 +1142,7 @@
         "required": [
           "enabled",
           "address",
+          "checked_at",
           "messages"
         ],
         "title": "InboxOut"

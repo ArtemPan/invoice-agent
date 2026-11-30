@@ -408,6 +408,8 @@ export interface components {
             enabled: boolean;
             /** Address */
             address: string | null;
+            /** Checked At */
+            checked_at: string | null;
             /** Messages */
             messages: components["schemas"]["InboxMessageOut"][];
         };
