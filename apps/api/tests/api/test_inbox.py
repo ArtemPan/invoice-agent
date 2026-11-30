@@ -8,7 +8,7 @@ from tests.mail.support import MAILBOX, FakeMailbox, mail
 async def test_reports_mail_as_switched_off_without_a_mailbox(client: httpx.AsyncClient) -> None:
     response = await client.get("/inbox")
 
-    assert response.json() == {"enabled": False, "address": None, "messages": []}
+    assert response.json() == {"enabled": False, "address": None, "checked_at": None, "messages": []}
 
 
 async def test_gives_each_user_a_steady_address_and_takes_their_mail(make_client: ClientFactory) -> None:
@@ -26,6 +26,7 @@ async def test_gives_each_user_a_steady_address_and_takes_their_mail(make_client
     assert first["address"].startswith("invoice.agent.artem+")
     assert first["address"] == again["address"]
     assert [message["outcome"] for message in checked["messages"]] == ["1 PDF queued"]
+    assert checked["checked_at"] is not None
     assert [(document["filename"], document["origin"]) for document in documents] == [("inv-1042.pdf", "email")]
 
 

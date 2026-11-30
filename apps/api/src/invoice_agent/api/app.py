@@ -1,4 +1,4 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -18,6 +18,8 @@ from invoice_agent.llm.reader import DocumentReader
 from invoice_agent.logs import configure_logging
 from invoice_agent.mail.ingest import MailIngest
 from invoice_agent.mail.mailbox import ImapMailbox, Mailbox
+from invoice_agent.mail.runtime import MailRuntime, WatcherFactory
+from invoice_agent.mail.watcher import MailWatcher, imap_connection
 from invoice_agent.maintenance.housekeeping import Housekeeping
 from invoice_agent.maintenance.periodic import Periodic
 from invoice_agent.storage.db import create_engine, create_session_factory
@@ -49,21 +51,24 @@ def create_app(
         housekeeping = Periodic(
             Housekeeping(sessions).run, interval=config.housekeeping_interval_seconds, name="housekeeping"
         )
-        mail = mail_ingest(config, mailbox, sessions, files)
-        mail_poller = Periodic(mail.run, interval=config.mail_poll_seconds, name="mail") if mail else None
+        mail = mail_runtime(config, mailbox, sessions, files)
         app.state.container = Container(
-            settings=config, sessions=sessions, files=files, passwords=passwords or Passwords(), mail=mail
+            settings=config,
+            sessions=sessions,
+            files=files,
+            passwords=passwords or Passwords(),
+            mail=mail.ingest if mail else None,
         )
         if start_worker:
             worker.start()
             housekeeping.start()
-            if mail_poller is not None:
-                mail_poller.start()
+            if mail is not None:
+                mail.start()
         try:
             yield
         finally:
-            if mail_poller is not None:
-                await mail_poller.stop()
+            if mail is not None:
+                await mail.stop()
             await housekeeping.stop()
             await worker.stop()
             await engine.dispose()
@@ -80,20 +85,33 @@ def create_app(
     return app
 
 
-def mail_ingest(
+def mail_runtime(
     config: Settings, mailbox: Mailbox | None, sessions: async_sessionmaker[AsyncSession], files: FileStore
-) -> MailIngest | None:
-    if config.mailbox_address is None:
+) -> MailRuntime | None:
+    address = config.mailbox_address
+    if address is None:
         return None
+    watcher: WatcherFactory | None = None
     if mailbox is None:
         if not config.mail_enabled or config.imap_password is None:
             return None
-        mailbox = ImapMailbox(config.imap_host, config.mailbox_address, config.imap_password.get_secret_value())
-    return MailIngest(
+        password = config.imap_password.get_secret_value()
+        mailbox = ImapMailbox(config.imap_host, address, password)
+        watcher = watcher_for(config.imap_host, address, password)
+
+    ingest = MailIngest(
         mailbox,
         sessions,
         files,
-        address=config.mailbox_address,
+        address=address,
         max_upload_bytes=config.max_upload_bytes,
         limits=config.upload_limits,
     )
+    return MailRuntime(ingest, poll_seconds=config.mail_poll_seconds, watcher=watcher)
+
+
+def watcher_for(host: str, user: str, password: str) -> WatcherFactory:
+    def make(on_new_mail: Callable[[], None]) -> MailWatcher:
+        return MailWatcher(imap_connection(host), user, password, on_new_mail)
+
+    return make

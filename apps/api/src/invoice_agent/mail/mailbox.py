@@ -1,13 +1,15 @@
 import asyncio
+import contextlib
 import imaplib
 import time
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol
 
 INBOX = "INBOX"
+COMMAND_TIMEOUT_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,8 @@ class Mailbox(Protocol):
     async def collect(self, limit: int) -> list[RawMail]: ...
 
     async def discard(self, mails: Sequence[RawMail]) -> None: ...
+
+    async def close(self) -> None: ...
 
 
 def special_folder(listing: Sequence[bytes], flag: bytes) -> str | None:
@@ -65,53 +69,66 @@ class ImapMailbox:
         self._host = host
         self._user = user
         self._password = password
+        self._connection: imaplib.IMAP4_SSL | None = None
+        self._listing: list[bytes] = []
 
     async def collect(self, limit: int) -> list[RawMail]:
-        return await asyncio.to_thread(self._collect, limit)
+        return await asyncio.to_thread(self._with_connection, lambda connection: self._collect(connection, limit))
 
     async def discard(self, mails: Sequence[RawMail]) -> None:
         if mails:
-            await asyncio.to_thread(self._discard, list(mails))
+            await asyncio.to_thread(self._with_connection, lambda connection: self._discard(connection, list(mails)))
 
-    def _connect(self) -> tuple[imaplib.IMAP4_SSL, list[bytes]]:
-        connection = imaplib.IMAP4_SSL(self._host)
-        connection.login(self._user, self._password)
-        _, listing = connection.list()
-        return connection, [line for line in listing if isinstance(line, bytes)]
+    async def close(self) -> None:
+        await asyncio.to_thread(self._drop)
 
-    def _collect(self, limit: int) -> list[RawMail]:
-        connection, listing = self._connect()
+    def _with_connection[T](self, action: Callable[[imaplib.IMAP4_SSL], T]) -> T:
         try:
-            mails: list[RawMail] = []
-            for folder in [INBOX, *filter(None, [junk_folder(listing)])]:
-                if len(mails) >= limit:
-                    break
-                connection.select(quoted(folder))
-                _, found = connection.uid("SEARCH", "ALL")
-                newest_first = [uid.decode() for uid in reversed(bytes(found[0] or b"").split())]
-                for uid in newest_first[: limit - len(mails)]:
-                    _, fetched = connection.uid("FETCH", uid, "(INTERNALDATE RFC822)")
-                    body = content_of(fetched[0])
-                    if body is not None:
-                        mails.append(RawMail(uid, body, folder, received_at(fetched[0])))
-            return mails
-        finally:
-            connection.logout()
+            return action(self._open())
+        except imaplib.IMAP4.abort, OSError:
+            self._drop()
+            return action(self._open())
 
-    def _discard(self, mails: list[RawMail]) -> None:
+    def _open(self) -> imaplib.IMAP4_SSL:
+        if self._connection is None:
+            connection = imaplib.IMAP4_SSL(self._host, timeout=COMMAND_TIMEOUT_SECONDS)
+            connection.login(self._user, self._password)
+            _, listing = connection.list()
+            self._listing = [line for line in listing if isinstance(line, bytes)]
+            self._connection = connection
+        return self._connection
+
+    def _drop(self) -> None:
+        connection, self._connection = self._connection, None
+        if connection is not None:
+            with contextlib.suppress(imaplib.IMAP4.error, OSError):
+                connection.logout()
+
+    def _collect(self, connection: imaplib.IMAP4_SSL, limit: int) -> list[RawMail]:
+        mails: list[RawMail] = []
+        for folder in [INBOX, *filter(None, [junk_folder(self._listing)])]:
+            if len(mails) >= limit:
+                break
+            connection.select(quoted(folder))
+            _, found = connection.uid("SEARCH", "ALL")
+            newest_first = [uid.decode() for uid in reversed(bytes(found[0] or b"").split())]
+            for uid in newest_first[: limit - len(mails)]:
+                _, fetched = connection.uid("FETCH", uid, "(INTERNALDATE RFC822)")
+                body = content_of(fetched[0])
+                if body is not None:
+                    mails.append(RawMail(uid, body, folder, received_at(fetched[0])))
+        return mails
+
+    def _discard(self, connection: imaplib.IMAP4_SSL, mails: list[RawMail]) -> None:
         by_folder: defaultdict[str, list[str]] = defaultdict(list)
         for mail in mails:
             by_folder[mail.folder].append(mail.uid)
-        connection, listing = self._connect()
-        try:
-            trash = trash_folder(listing)
-            for folder, uids in by_folder.items():
-                connection.select(quoted(folder))
-                for uid in uids:
-                    if trash is not None:
-                        connection.uid("MOVE", uid, quoted(trash))
-                    else:
-                        connection.uid("STORE", uid, "+FLAGS", "(\\Deleted)")
-                connection.expunge()
-        finally:
-            connection.logout()
+        trash = trash_folder(self._listing)
+        for folder, uids in by_folder.items():
+            connection.select(quoted(folder))
+            for uid in uids:
+                if trash is not None:
+                    connection.uid("MOVE", uid, quoted(trash))
+                else:
+                    connection.uid("STORE", uid, "+FLAGS", "(\\Deleted)")
+            connection.expunge()

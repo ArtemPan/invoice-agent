@@ -32,9 +32,13 @@ class FakeMailbox:
             RawMail(str(number), content, received_at=arrived) for number, content in enumerate(mails, start=1)
         ]
         self.discarded: list[str] = []
+        self.closed = False
 
     async def collect(self, limit: int) -> list[RawMail]:
         return self.waiting[:limit]
+
+    async def close(self) -> None:
+        self.closed = True
 
     async def discard(self, mails: Sequence[RawMail]) -> None:
         self.discarded.extend(mail.uid for mail in mails)

@@ -12,13 +12,14 @@ router = APIRouter(prefix="/inbox", tags=["inbox"])
 async def describe_inbox(container: ContainerDep, session: SessionDep, user: CurrentUserDep) -> InboxOut:
     address = container.settings.mailbox_address
     if container.mail is None or address is None:
-        return InboxOut(enabled=False, address=None, messages=[])
+        return InboxOut(enabled=False, address=None, checked_at=None, messages=[])
     token = await UserRepository(session).inbox_token(user.id)
     await session.commit()
     entries = await InboxRepository(session).recent(user.id)
     return InboxOut(
         enabled=True,
         address=inbox_address(address, token),
+        checked_at=container.mail.checked_at,
         messages=[InboxMessageOut.from_entry(entry) for entry in entries],
     )
 

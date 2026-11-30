@@ -269,4 +269,5 @@ class InboxMessageOut(BaseModel):
 class InboxOut(BaseModel):
     enabled: bool
     address: str | None
+    checked_at: datetime | None
     messages: list[InboxMessageOut]

@@ -54,10 +54,14 @@ class MailIngest:
         self._clock = clock
         self._lock = asyncio.Lock()
         self._last_check = float("-inf")
+        self.checked_at: datetime | None = None
 
     async def check_soon(self) -> None:
         if time.monotonic() - self._last_check >= MIN_SECONDS_BETWEEN_CHECKS:
             await self.run()
+
+    async def close(self) -> None:
+        await self._mailbox.close()
 
     async def run(self) -> int:
         async with self._lock:
@@ -73,6 +77,7 @@ class MailIngest:
                 if taken or self._unclaimed_for_long(mail):
                     finished.append(mail)
             await self._mailbox.discard(finished)
+            self.checked_at = self._clock()
             return len(finished)
 
     def _unclaimed_for_long(self, mail: RawMail) -> bool:

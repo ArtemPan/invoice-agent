@@ -34,7 +34,7 @@ class Settings(DatabaseSettings):
     mailbox_address: str | None = None
     imap_host: str = "imap.gmail.com"
     imap_password: SecretStr | None = None
-    mail_poll_seconds: float = 60
+    mail_poll_seconds: float = 300
 
     @property
     def max_upload_bytes(self) -> int:
