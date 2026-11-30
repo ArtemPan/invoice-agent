@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -17,7 +18,10 @@ from tests.mail.support import MAILBOX, FakeMailbox, mail
 
 
 def ingest(
-    sessions: async_sessionmaker[AsyncSession], mailbox: FakeMailbox, limits: UploadLimits | None = None
+    sessions: async_sessionmaker[AsyncSession],
+    mailbox: FakeMailbox,
+    limits: UploadLimits | None = None,
+    on_queued: Callable[[], None] | None = None,
 ) -> MailIngest:
     return MailIngest(
         mailbox,
@@ -26,6 +30,7 @@ def ingest(
         address=MAILBOX,
         max_upload_bytes=10_000,
         limits=limits or UploadLimits(),
+        on_queued=on_queued,
     )
 
 
@@ -75,6 +80,20 @@ async def test_leaves_fresh_mail_for_other_inboxes_and_explains_mail_without_pdf
     assert [entry.outcome for entry in entries] == ["no PDF attachment was found"]
     assert mailbox.discarded == ["2"]
     assert [mail.uid for mail in mailbox.waiting] == ["1"]
+
+
+async def test_tells_the_worker_only_when_mail_queued_a_document(
+    committed_sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    _, address = await address_of_new_user(committed_sessions)
+    signals: list[str] = []
+    mailbox = FakeMailbox(mail(address, attachments=[("photo.jpg", b"jpeg", "image/jpeg")]))
+
+    await ingest(committed_sessions, mailbox, on_queued=lambda: signals.append("photo")).run()
+    mailbox.waiting.append(RawMail("2", mail(address), received_at=datetime.now(UTC)))
+    await ingest(committed_sessions, mailbox, on_queued=lambda: signals.append("pdf")).run()
+
+    assert signals == ["pdf"]
 
 
 async def test_clears_mail_nobody_claimed_for_a_day(committed_sessions: async_sessionmaker[AsyncSession]) -> None:

@@ -6,7 +6,7 @@ services:
     region: frankfurt
     dockerfilePath: apps/api/Dockerfile
     dockerContext: .
-    healthCheckPath: /health
+    healthCheckPath: /live
     autoDeploy: true
     envVars:
       - key: DATABASE_URL

@@ -18,3 +18,8 @@ async def health(session: SessionDep) -> HealthOut:
             status.HTTP_503_SERVICE_UNAVAILABLE, "database_unavailable", "the database is not reachable"
         ) from error
     return HealthOut(status="ok")
+
+
+@router.get("/live")
+async def live() -> HealthOut:
+    return HealthOut(status="ok")

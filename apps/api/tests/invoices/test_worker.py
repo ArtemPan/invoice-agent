@@ -89,6 +89,21 @@ async def test_keeps_going_after_an_unexpected_error(caplog: pytest.LogCaptureFi
     assert "processing a document failed" in caplog.text
 
 
+async def test_wakes_at_once_when_told_a_document_was_queued() -> None:
+    queue = FakeQueue(jobs=0)
+    worker = Worker(queue, concurrency=1, idle_delay=60)
+    worker.start()
+    await asyncio.wait_for(queue.drained.wait(), timeout=1)
+    queue.drained.clear()
+
+    queue.waiting = 1
+    worker.wake()
+    await asyncio.wait_for(queue.drained.wait(), timeout=1)
+    await asyncio.wait_for(worker.stop(), timeout=1)
+
+    assert queue.finished == 1
+
+
 async def test_stop_lets_the_current_document_finish() -> None:
     queue = FakeQueue(jobs=1, seconds_per_job=0.1)
     worker = Worker(queue, concurrency=1, idle_delay=0.01)

@@ -20,16 +20,21 @@ class Worker:
         self._concurrency = concurrency
         self._idle_delay = idle_delay
         self._stopping = asyncio.Event()
+        self._nudged = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
 
     def start(self) -> None:
         self._stopping.clear()
         self._task = asyncio.create_task(self._run(), name="document-worker")
 
+    def wake(self) -> None:
+        self._nudged.set()
+
     async def stop(self, timeout: float = 30.0) -> None:
         if self._task is None:
             return
         self._stopping.set()
+        self._nudged.set()
         try:
             await asyncio.wait_for(self._task, timeout)
         except TimeoutError:
@@ -59,4 +64,5 @@ class Worker:
 
     async def _pause(self) -> None:
         with contextlib.suppress(TimeoutError):
-            await asyncio.wait_for(self._stopping.wait(), self._idle_delay)
+            await asyncio.wait_for(self._nudged.wait(), self._idle_delay)
+        self._nudged.clear()

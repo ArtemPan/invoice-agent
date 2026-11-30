@@ -118,8 +118,9 @@ Or run the API on your machine instead of Docker: `make db migrate run` (API doc
 | `GET /prices/changes` | every unit price that changed between two invoices from one supplier |
 | `GET /invoices/export.csv` | the user's invoices as CSV, one row per line, filter by `status` |
 | `GET /health` | database check, no session needed |
+| `GET /live` | answers without the database, for uptime monitors |
 
-Everything except `/health` and `/auth/*` needs a session, and every user sees only their own documents.
+Everything except `/health`, `/live` and `/auth/*` needs a session, and every user sees only their own documents.
 
 From the command line:
 
@@ -142,7 +143,7 @@ Everything runs on free tiers ([decision 7](docs/decisions/0007-free-hosting-and
 4. **Mail (optional):** create a Gmail account, turn on two-step verification, create an app password and set `MAILBOX_ADDRESS` and `IMAP_PASSWORD` on Render. Without them the mail feature stays off.
 5. **Vercel:** import the repository with `apps/web` as the root directory and set `API_URL` to the Render address.
 
-Render's free service sleeps after 15 minutes without traffic; the landing page says so while it wakes up.
+Render's free service sleeps after 15 minutes without traffic; the landing page says so while it wakes up. To keep it awake, point a free uptime monitor such as UptimeRobot at `/live` every five minutes: it does not wake the database, so Neon's free hours last the month.
 
 ## Project layout
 

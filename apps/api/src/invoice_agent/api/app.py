@@ -54,13 +54,14 @@ def create_app(
         housekeeping = Periodic(
             Housekeeping(sessions).run, interval=config.housekeeping_interval_seconds, name="housekeeping"
         )
-        mail = mail_runtime(config, mailbox, sessions, files)
+        mail = mail_runtime(config, mailbox, sessions, files, worker.wake)
         app.state.container = Container(
             settings=config,
             sessions=sessions,
             files=files,
             passwords=passwords or Passwords(),
             chat=chat_model or GeminiChatModel(gemini_models(config), config.gemini_model),
+            wake_worker=worker.wake,
             mail=mail.ingest if mail else None,
         )
         if start_worker:
@@ -91,7 +92,11 @@ def create_app(
 
 
 def mail_runtime(
-    config: Settings, mailbox: Mailbox | None, sessions: async_sessionmaker[AsyncSession], files: FileStore
+    config: Settings,
+    mailbox: Mailbox | None,
+    sessions: async_sessionmaker[AsyncSession],
+    files: FileStore,
+    on_queued: Callable[[], None],
 ) -> MailRuntime | None:
     address = config.mailbox_address
     if address is None:
@@ -111,6 +116,7 @@ def mail_runtime(
         address=address,
         max_upload_bytes=config.max_upload_bytes,
         limits=config.upload_limits,
+        on_queued=on_queued,
     )
     return MailRuntime(ingest, poll_seconds=config.mail_poll_seconds, watcher=watcher)
 

@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -16,4 +17,5 @@ class Container:
     files: FileStore
     passwords: Passwords
     chat: ChatModel
+    wake_worker: Callable[[], None]
     mail: MailIngest | None = None

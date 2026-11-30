@@ -21,3 +21,9 @@ The landing page asks the API for `/health` as soon as it opens and tells the vi
 - One database holds everything, so a backup or a fresh environment is one `pg_dump` or one migration away.
 - Neon's 1 GB is enough for thousands of typical invoices at 50 to 300 KB each. Moving to object storage later means writing one more `FileStore` class.
 - The first visitor after a quiet period waits about a minute. A paid Render instance at $7 a month removes the wait without code changes.
+
+## Update, 30 November 2026: keeping the API awake
+
+An outside monitor now calls `/live` every five minutes, so Render never puts the API to sleep. One always-on service fits inside Render's 750 free hours a month.
+
+An awake API must not keep Neon awake too, because Neon's free compute hours would run out in about two weeks. Two things used to touch the database all the time: the worker asked for the next document every second, and Render's health check ran `SELECT 1`. Now the upload route and the mail reader wake the worker as soon as they queue a document, and its own check of the queue happens once an hour, for anything another process queued. Render checks `/live`, which answers without the database, while the web app still asks `/health`, so a visitor is told when the database is the part that is waking up. Left alone, the database now wakes only for the hourly jobs.

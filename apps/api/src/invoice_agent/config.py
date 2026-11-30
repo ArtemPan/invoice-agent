@@ -25,7 +25,7 @@ class Settings(DatabaseSettings):
     gemini_timeout_seconds: int = 90
     max_upload_mb: int = 10
     worker_concurrency: int = 2
-    worker_idle_seconds: float = 1.0
+    worker_idle_seconds: float = 3600
     housekeeping_interval_seconds: float = 3600
     cookie_secure: bool = True
     allowed_origins: list[str] = ["http://localhost:3000", "http://localhost:8000"]

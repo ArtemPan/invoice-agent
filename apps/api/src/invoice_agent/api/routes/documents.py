@@ -4,7 +4,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Query, Response, UploadFile, status
 
-from invoice_agent.api.dependencies import DocumentServiceDep
+from invoice_agent.api.dependencies import ContainerDep, DocumentServiceDep
 from invoice_agent.api.paging import decode_cursor
 from invoice_agent.api.schemas import DocumentListOut, DocumentOut, InvoiceIn
 from invoice_agent.invoices.statuses import DocumentStatus
@@ -13,10 +13,14 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
-async def submit_document(file: UploadFile, response: Response, service: DocumentServiceDep) -> DocumentOut:
+async def submit_document(
+    file: UploadFile, response: Response, service: DocumentServiceDep, container: ContainerDep
+) -> DocumentOut:
     content = await file.read()
     submission = await service.submit(file.filename or "upload.pdf", content)
-    if not submission.created:
+    if submission.created:
+        container.wake_worker()
+    else:
         response.status_code = status.HTTP_200_OK
     return DocumentOut.from_record(submission.document)
 

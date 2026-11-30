@@ -44,6 +44,7 @@ class MailIngest:
         max_upload_bytes: int,
         limits: UploadLimits,
         clock: Callable[[], datetime] = utc_now,
+        on_queued: Callable[[], None] | None = None,
     ) -> None:
         self._mailbox = mailbox
         self._sessions = sessions
@@ -52,6 +53,7 @@ class MailIngest:
         self._max_upload_bytes = max_upload_bytes
         self._limits = limits
         self._clock = clock
+        self._on_queued = on_queued
         self._lock = asyncio.Lock()
         self._last_check = float("-inf")
         self.checked_at: datetime | None = None
@@ -114,6 +116,8 @@ class MailIngest:
                 outcome=describe(queued, problems, len(mail.attachments)),
             )
             await session.commit()
+            if queued and self._on_queued is not None:
+                self._on_queued()
             return True
 
     async def _owner(self, session: AsyncSession, mail: IncomingMail) -> User | None:

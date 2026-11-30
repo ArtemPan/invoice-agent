@@ -35,7 +35,7 @@ def make_client(committed_sessions: async_sessionmaker[AsyncSession]) -> ClientF
             "database_url": TEST_DATABASE_URL,
             "max_upload_mb": 1,
             "worker_concurrency": 1,
-            "worker_idle_seconds": 0.05,
+            "worker_idle_seconds": 60,
             "cookie_secure": False,
         }
         settings = IsolatedSettings.model_validate(values | overrides)
