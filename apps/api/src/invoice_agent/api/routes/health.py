@@ -21,5 +21,6 @@ async def health(session: SessionDep) -> HealthOut:
 
 
 @router.get("/live")
+@router.head("/live", include_in_schema=False)
 async def live() -> HealthOut:
     return HealthOut(status="ok")

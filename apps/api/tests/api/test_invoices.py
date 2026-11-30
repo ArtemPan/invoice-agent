@@ -42,8 +42,10 @@ async def test_validates_query_parameters(client: httpx.AsyncClient) -> None:
 
 async def test_answers_liveness_checks_without_touching_the_database(anonymous: httpx.AsyncClient) -> None:
     response = await anonymous.get("/live")
+    probe = await anonymous.head("/live")
 
     assert response.json() == {"status": "ok"}
+    assert probe.status_code == 200
 
 
 async def test_reports_healthy_when_the_database_answers(anonymous: httpx.AsyncClient) -> None:
