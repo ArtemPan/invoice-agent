@@ -43,6 +43,13 @@ function Received({ message }: { message: InboxMessage }) {
 export function InboxCard() {
   const inbox = useInbox();
   const check = useCheckInbox();
+  const [nothingNew, setNothingNew] = useState(false);
+
+  function checkNow() {
+    const latest = inbox.data?.messages[0]?.id;
+    setNothingNew(false);
+    check.mutate(undefined, { onSuccess: (checked) => setNothingNew(checked.messages[0]?.id === latest) });
+  }
 
   if (!inbox.data?.enabled || !inbox.data.address) {
     return null;
@@ -60,17 +67,21 @@ export function InboxCard() {
         </div>
         <div className="flex gap-2">
           <CopyAddress address={inbox.data.address} />
-          <Button variant="secondary" onClick={() => check.mutate()} disabled={check.isPending}>
+          <Button variant="secondary" onClick={checkNow} disabled={check.isPending}>
             {check.isPending ? <Spinner /> : <RefreshCw aria-hidden className="size-4" />}
             Check mail now
           </Button>
         </div>
       </div>
       <p className="border-t border-line bg-canvas/60 px-5 py-2.5 text-xs text-muted">
-        The mailbox is read about once a minute, spam folder included. The free server sleeps when nobody visits, so
-        keep this page open after sending: it keeps the server awake, and the invoice usually appears within a minute or
-        two. Press Check mail now to read it straight away.
+        New mail is picked up within seconds and then read by the model, which takes about ten more. The free server
+        sleeps when nobody visits, so keep this page open after sending: it keeps the server awake.
       </p>
+      {nothingNew ? (
+        <p role="status" className="px-5 pb-3 text-sm text-muted">
+          No new mail yet. Delivery to Gmail can take a moment; it will appear here on its own.
+        </p>
+      ) : null}
       {check.error ? (
         <div className="px-5 pb-4">
           <Alert tone="error">{check.error.message}</Alert>
