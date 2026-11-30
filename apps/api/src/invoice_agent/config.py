@@ -1,6 +1,7 @@
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from invoice_agent.chat.limits import ChatLimits
 from invoice_agent.invoices.limits import UploadLimits
 from invoice_agent.storage.db import asyncpg_url
 
@@ -31,6 +32,9 @@ class Settings(DatabaseSettings):
     guest_upload_limit: int = 3
     member_daily_upload_limit: int = 20
     daily_upload_cap: int = 300
+    chat_guest_daily_limit: int = 20
+    chat_member_daily_limit: int = 50
+    chat_daily_cap: int = 500
     mailbox_address: str | None = None
     imap_host: str = "imap.gmail.com"
     imap_password: SecretStr | None = None
@@ -50,4 +54,12 @@ class Settings(DatabaseSettings):
             guest_total=self.guest_upload_limit,
             member_daily=self.member_daily_upload_limit,
             daily_cap=self.daily_upload_cap,
+        )
+
+    @property
+    def chat_limits(self) -> ChatLimits:
+        return ChatLimits(
+            guest_daily=self.chat_guest_daily_limit,
+            member_daily=self.chat_member_daily_limit,
+            daily_cap=self.chat_daily_cap,
         )

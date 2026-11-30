@@ -1,11 +1,13 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Self
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from invoice_agent.accounts.users import User, UserKind
+from invoice_agent.chat.agent import Answer
+from invoice_agent.chat.model import Message
 from invoice_agent.invoices.history import PriceChange, PricePoint
 from invoice_agent.invoices.issues import Issue
 from invoice_agent.invoices.limits import Allowance
@@ -271,3 +273,45 @@ class InboxOut(BaseModel):
     address: str | None
     checked_at: datetime | None
     messages: list[InboxMessageOut]
+
+
+class ChatMessageIn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatMessageIn] = Field(min_length=1, max_length=20)
+
+    @model_validator(mode="after")
+    def ends_with_a_question(self) -> Self:
+        if self.messages[-1].role != "user":
+            raise ValueError("the last message must come from the user")
+        return self
+
+    def history(self) -> list[Message]:
+        return [Message(message.role, message.text) for message in self.messages]
+
+
+class ChatStepOut(BaseModel):
+    tool: str
+    arguments: dict[str, Any]
+
+
+class ChatDocumentOut(BaseModel):
+    id: uuid.UUID
+    label: str
+
+
+class ChatOut(BaseModel):
+    answer: str
+    steps: list[ChatStepOut]
+    documents: list[ChatDocumentOut]
+
+    @classmethod
+    def from_answer(cls, answer: Answer) -> Self:
+        return cls(
+            answer=answer.text,
+            steps=[ChatStepOut(tool=step.tool, arguments=step.arguments) for step in answer.steps],
+            documents=[ChatDocumentOut(id=document.id, label=document.label) for document in answer.documents],
+        )

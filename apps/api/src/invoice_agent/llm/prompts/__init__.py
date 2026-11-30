@@ -13,3 +13,11 @@ def load_prompt(name: str) -> str:
 def repair_prompt(previous_json: str, issues: list[str]) -> str:
     template = Template(load_prompt("repair"))
     return template.substitute(previous=previous_json, issues="\n".join(f"- {issue}" for issue in issues))
+
+
+CHAT_PROMPT_VERSION = "v1"
+
+
+def chat_prompt(today: str) -> str:
+    text = files(__package__).joinpath(f"chat_{CHAT_PROMPT_VERSION}.md").read_text(encoding="utf-8")
+    return Template(text).substitute(today=today)

@@ -8,12 +8,14 @@ from invoice_agent.accounts.passwords import Passwords
 from invoice_agent.api.container import Container
 from invoice_agent.api.errors import register_error_handlers
 from invoice_agent.api.origins import guard_origins
-from invoice_agent.api.routes import auth, documents, health, inbox, invoices, prices
+from invoice_agent.api.routes import auth, chat, documents, health, inbox, invoices, prices
+from invoice_agent.chat.model import ChatModel
 from invoice_agent.config import Settings
 from invoice_agent.extraction.pipeline import ExtractionPipeline
 from invoice_agent.invoices.processing import DocumentProcessor
 from invoice_agent.invoices.worker import Worker
-from invoice_agent.llm.gemini import create_gemini_reader
+from invoice_agent.llm.gemini import create_gemini_reader, gemini_models
+from invoice_agent.llm.gemini_chat import GeminiChatModel
 from invoice_agent.llm.reader import DocumentReader
 from invoice_agent.logs import configure_logging
 from invoice_agent.mail.ingest import MailIngest
@@ -32,6 +34,7 @@ def create_app(
     reader: DocumentReader | None = None,
     passwords: Passwords | None = None,
     mailbox: Mailbox | None = None,
+    chat_model: ChatModel | None = None,
     start_worker: bool = True,
 ) -> FastAPI:
     config = settings or Settings.model_validate({})
@@ -57,6 +60,7 @@ def create_app(
             sessions=sessions,
             files=files,
             passwords=passwords or Passwords(),
+            chat=chat_model or GeminiChatModel(gemini_models(config), config.gemini_model),
             mail=mail.ingest if mail else None,
         )
         if start_worker:
@@ -81,6 +85,7 @@ def create_app(
     app.include_router(invoices.router)
     app.include_router(prices.router)
     app.include_router(inbox.router)
+    app.include_router(chat.router)
     app.include_router(health.router)
     return app
 

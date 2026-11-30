@@ -9,6 +9,7 @@ from invoice_agent.accounts.errors import (
     NotAuthenticated,
     TooManyAttempts,
 )
+from invoice_agent.chat.errors import ChatError, ChatLimitReached, ChatUnavailable
 from invoice_agent.invoices.errors import (
     DemoLimitReached,
     DocumentError,
@@ -32,6 +33,8 @@ DOMAIN_ERRORS: dict[type[Exception], tuple[int, str]] = {
     InvalidCredentials: (status.HTTP_401_UNAUTHORIZED, "invalid_credentials"),
     EmailTaken: (status.HTTP_409_CONFLICT, "email_taken"),
     TooManyAttempts: (status.HTTP_429_TOO_MANY_REQUESTS, "too_many_attempts"),
+    ChatLimitReached: (status.HTTP_429_TOO_MANY_REQUESTS, "chat_limit_reached"),
+    ChatUnavailable: (status.HTTP_503_SERVICE_UNAVAILABLE, "chat_unavailable"),
 }
 
 
@@ -72,5 +75,6 @@ async def handle_validation_error(_: Request, error: Exception) -> JSONResponse:
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DocumentError, handle_domain_error)
     app.add_exception_handler(AccountError, handle_domain_error)
+    app.add_exception_handler(ChatError, handle_domain_error)
     app.add_exception_handler(ApiError, handle_api_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)

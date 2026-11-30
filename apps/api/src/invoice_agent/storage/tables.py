@@ -65,6 +65,17 @@ class InboxMessageRow(Base):
     outcome: Mapped[str] = mapped_column(Text)
 
 
+class ChatTurnRow(Base):
+    __tablename__ = "chat_turns"
+    __table_args__ = (Index("ix_chat_turns_user_id_created_at", "user_id", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+    input_tokens: Mapped[int]
+    output_tokens: Mapped[int]
+
+
 class SessionRow(Base):
     __tablename__ = "sessions"
 

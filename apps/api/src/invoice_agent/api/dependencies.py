@@ -9,6 +9,8 @@ from invoice_agent.accounts.service import AccountService
 from invoice_agent.accounts.users import User
 from invoice_agent.api.container import Container
 from invoice_agent.api.cookies import SESSION_COOKIE
+from invoice_agent.chat.agent import ChatAgent
+from invoice_agent.chat.service import ChatService
 from invoice_agent.config import Settings
 from invoice_agent.invoices.service import DocumentService
 
@@ -62,9 +64,20 @@ def get_document_service(
 
 
 ContainerDep = Annotated[Container, Depends(get_container)]
+
+
+def get_chat_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    container: Annotated[Container, Depends(get_container)],
+    user: Annotated[User, Depends(get_current_user)],
+) -> ChatService:
+    return ChatService(session, ChatAgent(container.chat), user, container.settings.chat_limits)
+
+
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
 OptionalUserDep = Annotated[User | None, Depends(get_optional_user)]
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
+ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]

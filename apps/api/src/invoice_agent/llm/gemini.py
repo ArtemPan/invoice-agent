@@ -46,7 +46,7 @@ class GeminiReader:
         try:
             response = await with_retry(
                 lambda: self._models.generate_content(model=self._model, contents=contents, config=self._config),
-                is_retryable=_is_retryable,
+                is_retryable=is_retryable,
                 base_delay=self._retry_delay,
             )
         except errors.APIError as error:
@@ -57,16 +57,20 @@ class GeminiReader:
         return ReadResult(
             payload=_parse(response),
             model_version=response.model_version or self._model,
-            usage=_usage(response),
+            usage=usage_of(response),
         )
 
 
-def create_gemini_reader(settings: Settings) -> GeminiReader:
+def gemini_models(settings: Settings) -> GenerativeModels:
     client = genai.Client(
         api_key=settings.gemini_api_key.get_secret_value(),
         http_options=types.HttpOptions(timeout=settings.gemini_timeout_seconds * 1000),
     )
-    return GeminiReader(client.aio.models, settings.gemini_model)
+    return client.aio.models
+
+
+def create_gemini_reader(settings: Settings) -> GeminiReader:
+    return GeminiReader(gemini_models(settings), settings.gemini_model)
 
 
 def _repair_instruction(feedback: Feedback) -> str:
@@ -74,7 +78,7 @@ def _repair_instruction(feedback: Feedback) -> str:
     return repair_prompt(feedback.previous.model_dump_json(indent=2, exclude_none=True), issues)
 
 
-def _is_retryable(error: Exception) -> bool:
+def is_retryable(error: Exception) -> bool:
     if isinstance(error, httpx2.TransportError):
         return True
     return isinstance(error, errors.APIError) and error.code in RETRYABLE_STATUS_CODES
@@ -89,7 +93,7 @@ def _parse(response: types.GenerateContentResponse) -> ReadPayload:
         raise ReaderUnavailable("Gemini returned JSON that does not match the schema") from error
 
 
-def _usage(response: types.GenerateContentResponse) -> TokenUsage:
+def usage_of(response: types.GenerateContentResponse) -> TokenUsage:
     metadata = response.usage_metadata
     if metadata is None:
         return TokenUsage()

@@ -8,9 +8,11 @@ from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from invoice_agent.api.app import create_app
+from invoice_agent.chat.model import ChatModel
 from invoice_agent.llm.fake import FakeReader
 from invoice_agent.mail.mailbox import Mailbox
 from tests.api.support import sign_up
+from tests.chat.support import ScriptedModel
 from tests.conftest import TEST_DATABASE_URL
 from tests.doubles import IsolatedSettings, fast_passwords
 
@@ -25,6 +27,7 @@ def make_client(committed_sessions: async_sessionmaker[AsyncSession]) -> ClientF
         *,
         start_worker: bool = False,
         mailbox: Mailbox | None = None,
+        chat_model: ChatModel | None = None,
         **overrides: Any,
     ) -> AsyncGenerator[httpx.AsyncClient]:
         values: dict[str, Any] = {
@@ -41,6 +44,7 @@ def make_client(committed_sessions: async_sessionmaker[AsyncSession]) -> ClientF
             reader=reader or FakeReader(),
             passwords=fast_passwords(),
             mailbox=mailbox,
+            chat_model=chat_model or ScriptedModel(),
             start_worker=start_worker,
         )
         async with app.router.lifespan_context(app):
