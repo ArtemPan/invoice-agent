@@ -23,6 +23,7 @@ Part of a larger accounts payable assistant: mailbox ingestion, price change ale
 - **Shows its work.** The web app draws the PDF beside the extracted fields and highlights the exact value a rule disagreed with, for example the third line's amount or the total.
 - **Takes invoices by email.** Every user gets a personal address on one shared Gmail inbox, such as `invoice.agent.artem+k7f2m9q4xz@gmail.com`. Forwarded PDFs are queued like uploads, and the page shows what arrived and what happened to it.
 - **Remembers what came before.** An invoice number already received from the same supplier is flagged as a possible duplicate, and an item that costs 5% or more than on the supplier's previous invoice is flagged as a price increase. A prices page lists every change.
+- **Answers questions about your invoices.** "Which invoices need my attention?", "How much did we spend per supplier in November?", "What got more expensive?" The model picks from five fixed tools that look up and add up the user's own invoices in code, so every amount in an answer is exact and links back to the invoices it came from.
 - **Lets a person finish the job.** Every field and line can be corrected in the browser and is checked again on save; invoices that pass can be approved and exported to CSV, one row per line.
 - **Runs as a public demo for free.** Guests start with seven worked examples and three uploads; members sign in with email and password. Per-user and app-wide daily limits keep visitors from using up the Gemini free quota.
 
@@ -111,6 +112,7 @@ Or run the API on your machine instead of Docker: `make db migrate run` (API doc
 | `PUT /documents/{id}/invoice` | save a corrected invoice; the rules run again and the status follows |
 | `POST /documents/{id}/approve` | approve an invoice with no errors; warnings such as a price increase can be approved anyway |
 | `GET /invoices` | the user's invoices, filter by `status` and `supplier` |
+| `POST /chat` | ask a question about the user's invoices; returns the answer, the tools used and the invoices behind it |
 | `GET /inbox` | the user's email address and the last messages received |
 | `POST /inbox/check` | read the mailbox now instead of waiting for the next minute |
 | `GET /prices/changes` | every unit price that changed between two invoices from one supplier |
@@ -151,7 +153,8 @@ apps/api/src/invoice_agent/
   extraction/     model output schema, normalisation, LangGraph nodes and routing
   llm/            reader protocol, Gemini reader, retries, throttling, prompts
   storage/        SQLAlchemy tables, repositories, files in Postgres, pagination
-  mail/           shared inbox: addresses, parsing, IMAP, turning mail into uploads
+  mail/           shared inbox: addresses, parsing, IMAP IDLE watcher, turning mail into uploads
+  chat/           the tools the assistant can call, the tool loop and question limits
   maintenance/    hourly clean-up of expired guests, sessions, unused files and old mail
   api/            FastAPI app, routes, schemas, cookies, origin check, error handling
   cli/            extract, evaluate, seed-showcase and openapi commands
@@ -159,7 +162,7 @@ apps/api/src/invoice_agent/
 apps/api/tests/   mirrors the source tree
 apps/web/src/
   app/            Next.js routes: landing, sign in, documents, document detail
-  features/       auth, documents, invoice view, server wake-up, app shell
+  features/       auth, documents, invoice view and editor, prices, inbox, chat, server wake-up, app shell
   api/            typed client and types generated from the API schema
   components/ui/  buttons, cards, alerts
 tools/invoice-factory/   test set generator
@@ -177,6 +180,7 @@ docs/             specs, decisions, evaluation reports
 6. [Cookie sessions behind a same-site proxy](docs/decisions/0006-cookie-sessions-behind-a-same-site-proxy.md)
 7. [Free hosting, with files in Postgres](docs/decisions/0007-free-hosting-and-files-in-postgres.md)
 8. [Mail through one Gmail inbox with plus addresses](docs/decisions/0008-mail-through-one-gmail-inbox.md)
+9. [Chat through fixed tools, not generated SQL](docs/decisions/0009-chat-through-fixed-tools.md)
 
 ## Tests
 
@@ -206,6 +210,6 @@ Web: unit tests for formatting money without floats, issue highlighting, the upl
 
 - **Phase 2:** mailbox ingestion, duplicates and price changes are in; pausing the graph for human approval is still to come.
 - **Phase 3:** corrections fed back into the evaluation set, approval rules per supplier and amount, password reset.
-- **Phase 4:** chat over invoice data through predefined tool calls rather than free-form SQL.
+- **Phase 4:** the chat is in; next are answers that act, such as approving a reviewed invoice from the conversation with a confirmation step.
 
 All companies and people in the samples are fictional.

@@ -24,3 +24,5 @@ export type InvoiceIn = Schemas["InvoiceIn"];
 export type PriceChange = Schemas["PriceChangeOut"];
 export type Inbox = Schemas["InboxOut"];
 export type InboxMessage = Schemas["InboxMessageOut"];
+export type ChatAnswer = Schemas["ChatOut"];
+export type ChatMessageIn = Schemas["ChatMessageIn"];

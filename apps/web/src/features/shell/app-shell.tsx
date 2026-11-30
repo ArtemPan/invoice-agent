@@ -14,6 +14,7 @@ import { UserMenu } from "@/features/auth/user-menu";
 const SECTIONS = [
   { href: "/documents", label: "Documents" },
   { href: "/prices", label: "Prices" },
+  { href: "/ask", label: "Ask" },
 ];
 
 function CurrentSections() {
