@@ -86,7 +86,7 @@ def mail_ingest(
     if config.mailbox_address is None:
         return None
     if mailbox is None:
-        if config.imap_password is None:
+        if not config.mail_enabled or config.imap_password is None:
             return None
         mailbox = ImapMailbox(config.imap_host, config.mailbox_address, config.imap_password.get_secret_value())
     return MailIngest(

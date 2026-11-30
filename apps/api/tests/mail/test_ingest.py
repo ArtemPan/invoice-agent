@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from invoice_agent.accounts.users import User, UserKind
@@ -56,7 +58,7 @@ async def test_queues_pdfs_sent_to_a_users_address_and_logs_the_mail(
     assert mailbox.discarded == ["1"]
 
 
-async def test_discards_mail_for_unknown_addresses_and_explains_mail_without_pdfs(
+async def test_leaves_fresh_mail_for_other_inboxes_and_explains_mail_without_pdfs(
     committed_sessions: async_sessionmaker[AsyncSession],
 ) -> None:
     user, address = await address_of_new_user(committed_sessions)
@@ -70,8 +72,17 @@ async def test_discards_mail_for_unknown_addresses_and_explains_mail_without_pdf
     async with committed_sessions() as session:
         entries = await InboxRepository(session).recent(user.id)
     assert [entry.outcome for entry in entries] == ["no PDF attachment was found"]
-    assert mailbox.discarded == ["1", "2"]
-    assert mailbox.waiting == []
+    assert mailbox.discarded == ["2"]
+    assert [mail.uid for mail in mailbox.waiting] == ["1"]
+
+
+async def test_clears_mail_nobody_claimed_for_a_day(committed_sessions: async_sessionmaker[AsyncSession]) -> None:
+    two_days_ago = datetime.now(UTC) - timedelta(days=2)
+    mailbox = FakeMailbox(mail("invoice.agent.artem+nobody123@gmail.com"), received_at=two_days_ago)
+
+    await ingest(committed_sessions, mailbox).run()
+
+    assert mailbox.discarded == ["1"]
 
 
 async def test_mail_counts_against_the_upload_allowance(committed_sessions: async_sessionmaker[AsyncSession]) -> None:

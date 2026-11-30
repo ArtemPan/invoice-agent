@@ -1,10 +1,13 @@
 import asyncio
 import logging
 import time
+from collections.abc import Callable
+from datetime import datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from invoice_agent.accounts.users import User
+from invoice_agent.clock import utc_now
 from invoice_agent.invoices.errors import DocumentError
 from invoice_agent.invoices.limits import UploadLimits
 from invoice_agent.invoices.service import DocumentService
@@ -18,8 +21,9 @@ from invoice_agent.storage.users import UserRepository
 
 log = logging.getLogger(__name__)
 
-BATCH = 25
+BATCH = 50
 MIN_SECONDS_BETWEEN_CHECKS = 15.0
+UNCLAIMED_GRACE = timedelta(days=1)
 
 
 def describe(queued: int, problems: list[str], attachments: int) -> str:
@@ -39,6 +43,7 @@ class MailIngest:
         address: str,
         max_upload_bytes: int,
         limits: UploadLimits,
+        clock: Callable[[], datetime] = utc_now,
     ) -> None:
         self._mailbox = mailbox
         self._sessions = sessions
@@ -46,6 +51,7 @@ class MailIngest:
         self._address = address
         self._max_upload_bytes = max_upload_bytes
         self._limits = limits
+        self._clock = clock
         self._lock = asyncio.Lock()
         self._last_check = float("-inf")
 
@@ -57,21 +63,28 @@ class MailIngest:
         async with self._lock:
             self._last_check = time.monotonic()
             mails = await self._mailbox.collect(BATCH)
+            finished: list[RawMail] = []
             for mail in mails:
                 try:
-                    await self._take(mail)
+                    taken = await self._take(mail)
                 except Exception:
                     log.exception("could not take mail %s", mail.uid)
-            await self._mailbox.discard(mails)
-            return len(mails)
+                    taken = False
+                if taken or self._unclaimed_for_long(mail):
+                    finished.append(mail)
+            await self._mailbox.discard(finished)
+            return len(finished)
 
-    async def _take(self, raw: RawMail) -> None:
+    def _unclaimed_for_long(self, mail: RawMail) -> bool:
+        return mail.received_at is None or self._clock() - mail.received_at > UNCLAIMED_GRACE
+
+    async def _take(self, raw: RawMail) -> bool:
         mail = parse_mail(raw.content)
         async with self._sessions() as session:
             owner = await self._owner(session, mail)
             if owner is None:
-                log.info("discarded mail %s addressed to no known inbox", raw.uid)
-                return
+                log.info("left mail %s for whichever environment knows its address", raw.uid)
+                return False
             documents = DocumentService(
                 session, self._files, owner, max_upload_bytes=self._max_upload_bytes, limits=self._limits
             )
@@ -95,6 +108,7 @@ class MailIngest:
                 outcome=describe(queued, problems, len(mail.attachments)),
             )
             await session.commit()
+            return True
 
     async def _owner(self, session: AsyncSession, mail: IncomingMail) -> User | None:
         users = UserRepository(session)

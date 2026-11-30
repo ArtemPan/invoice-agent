@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from email.message import EmailMessage
 
 from invoice_agent.mail.mailbox import RawMail
@@ -25,8 +26,11 @@ def mail(
 
 
 class FakeMailbox:
-    def __init__(self, *mails: bytes) -> None:
-        self.waiting = [RawMail(str(number), content) for number, content in enumerate(mails, start=1)]
+    def __init__(self, *mails: bytes, received_at: datetime | None = None) -> None:
+        arrived = received_at or datetime.now(UTC)
+        self.waiting = [
+            RawMail(str(number), content, received_at=arrived) for number, content in enumerate(mails, start=1)
+        ]
         self.discarded: list[str] = []
 
     async def collect(self, limit: int) -> list[RawMail]:

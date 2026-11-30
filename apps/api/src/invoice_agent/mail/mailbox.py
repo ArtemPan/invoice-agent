@@ -1,8 +1,10 @@
 import asyncio
 import imaplib
+import time
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Protocol
 
 INBOX = "INBOX"
@@ -13,6 +15,7 @@ class RawMail:
     uid: str
     content: bytes
     folder: str = INBOX
+    received_at: datetime | None = None
 
 
 class Mailbox(Protocol):
@@ -40,6 +43,15 @@ def content_of(fetched: object) -> bytes | None:
     match fetched:
         case (bytes(), bytes() as body):
             return body
+        case _:
+            return None
+
+
+def received_at(fetched: object) -> datetime | None:
+    match fetched:
+        case (bytes() as envelope, bytes()):
+            parsed = imaplib.Internaldate2tuple(envelope)
+            return datetime.fromtimestamp(time.mktime(parsed), UTC) if parsed else None
         case _:
             return None
 
@@ -76,11 +88,12 @@ class ImapMailbox:
                     break
                 connection.select(quoted(folder))
                 _, found = connection.uid("SEARCH", "ALL")
-                for uid in [uid.decode() for uid in bytes(found[0] or b"").split()][: limit - len(mails)]:
-                    _, fetched = connection.uid("FETCH", uid, "(RFC822)")
+                newest_first = [uid.decode() for uid in reversed(bytes(found[0] or b"").split())]
+                for uid in newest_first[: limit - len(mails)]:
+                    _, fetched = connection.uid("FETCH", uid, "(INTERNALDATE RFC822)")
                     body = content_of(fetched[0])
                     if body is not None:
-                        mails.append(RawMail(uid, body, folder))
+                        mails.append(RawMail(uid, body, folder, received_at(fetched[0])))
             return mails
         finally:
             connection.logout()
