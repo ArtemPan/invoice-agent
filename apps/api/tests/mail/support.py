@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from email.message import EmailMessage
+from email.utils import format_datetime
 
 from invoice_agent.mail.mailbox import RawMail
 
@@ -13,11 +14,13 @@ def mail(
     attachments: Sequence[tuple[str, bytes, str]] = (("inv-1042.pdf", b"%PDF-1.7 by email", "application/pdf"),),
     subject: str = "Invoice INV-1042",
     sender: str = "Accounts <accounts@northwind.example>",
+    sent_at: datetime | None = None,
 ) -> bytes:
     message = EmailMessage()
     message["From"] = sender
     message["To"] = to
     message["Subject"] = subject
+    message["Date"] = format_datetime(sent_at or datetime.now(UTC))
     message.set_content("Please find the invoice attached.")
     for filename, content, content_type in attachments:
         maintype, subtype = content_type.split("/")

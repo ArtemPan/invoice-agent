@@ -81,7 +81,8 @@ class MailIngest:
             return len(finished)
 
     def _unclaimed_for_long(self, mail: RawMail) -> bool:
-        return mail.received_at is None or self._clock() - mail.received_at > UNCLAIMED_GRACE
+        arrived = mail.received_at or parse_mail(mail.content).sent_at
+        return arrived is not None and self._clock() - arrived > UNCLAIMED_GRACE
 
     async def _take(self, raw: RawMail) -> bool:
         mail = parse_mail(raw.content)

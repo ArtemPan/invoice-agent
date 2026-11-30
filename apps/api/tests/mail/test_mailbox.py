@@ -28,8 +28,11 @@ def test_takes_the_message_body_from_a_fetch_answer() -> None:
     assert content_of(b")") is None
 
 
-def test_reads_when_the_server_received_a_message() -> None:
-    envelope = b'7 (UID 7 INTERNALDATE "30-Nov-2026 07:50:33 +0000" RFC822 {5}'
+def test_reads_when_the_server_received_a_message_wherever_gmail_puts_the_date() -> None:
+    arrived = datetime(2026, 11, 30, 7, 50, 33, tzinfo=UTC)
+    before = [(b'7 (UID 7 INTERNALDATE "30-Nov-2026 07:50:33 +0000" RFC822 {5}', b"hello"), b")"]
+    after = [(b"7 (UID 7 RFC822 {5}", b"hello"), b' INTERNALDATE "30-Nov-2026 07:50:33 +0000")']
 
-    assert received_at((envelope, b"hello")) == datetime(2026, 11, 30, 7, 50, 33, tzinfo=UTC)
-    assert received_at(b")") is None
+    assert received_at(before) == arrived
+    assert received_at(after) == arrived
+    assert received_at([(b"7 (UID 7 RFC822 {5}", b"hello"), b")"]) is None

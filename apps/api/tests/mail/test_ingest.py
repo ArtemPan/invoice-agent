@@ -7,6 +7,7 @@ from invoice_agent.invoices.limits import UploadLimits
 from invoice_agent.invoices.statuses import DocumentOrigin, DocumentStatus
 from invoice_agent.mail.addresses import inbox_address
 from invoice_agent.mail.ingest import MailIngest
+from invoice_agent.mail.mailbox import RawMail
 from invoice_agent.storage.documents import DocumentRepository
 from invoice_agent.storage.inbox import InboxRepository
 from invoice_agent.storage.users import UserRepository
@@ -107,3 +108,14 @@ async def test_keeps_the_same_token_for_a_user(session: AsyncSession) -> None:
 
     assert await users.inbox_token(user.id) == first
     assert await users.find_by_inbox_token(first) == user
+
+
+async def test_never_throws_away_mail_whose_arrival_time_is_unknown(
+    committed_sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    mailbox = FakeMailbox(mail("invoice.agent.artem+nobody123@gmail.com"))
+    mailbox.waiting = [RawMail(raw.uid, raw.content) for raw in mailbox.waiting]
+
+    await ingest(committed_sessions, mailbox).run()
+
+    assert mailbox.discarded == []

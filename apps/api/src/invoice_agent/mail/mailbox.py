@@ -51,13 +51,19 @@ def content_of(fetched: object) -> bytes | None:
             return None
 
 
-def received_at(fetched: object) -> datetime | None:
-    match fetched:
-        case (bytes() as envelope, bytes()):
-            parsed = imaplib.Internaldate2tuple(envelope)
-            return datetime.fromtimestamp(time.mktime(parsed), UTC) if parsed else None
-        case _:
-            return None
+def received_at(fetched: Sequence[object]) -> datetime | None:
+    for item in fetched:
+        match item:
+            case (bytes() as envelope, bytes()):
+                text = envelope
+            case bytes() as text:
+                pass
+            case _:
+                continue
+        parsed = imaplib.Internaldate2tuple(text)
+        if parsed:
+            return datetime.fromtimestamp(time.mktime(parsed), UTC)
+    return None
 
 
 def quoted(folder: str) -> str:
@@ -116,7 +122,7 @@ class ImapMailbox:
                 _, fetched = connection.uid("FETCH", uid, "(INTERNALDATE RFC822)")
                 body = content_of(fetched[0])
                 if body is not None:
-                    mails.append(RawMail(uid, body, folder, received_at(fetched[0])))
+                    mails.append(RawMail(uid, body, folder, received_at(fetched)))
         return mails
 
     def _discard(self, connection: imaplib.IMAP4_SSL, mails: list[RawMail]) -> None:
