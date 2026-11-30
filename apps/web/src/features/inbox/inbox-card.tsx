@@ -74,8 +74,7 @@ export function InboxCard() {
         </div>
       </div>
       <p className="border-t border-line bg-canvas/60 px-5 py-2.5 text-xs text-muted">
-        New mail is picked up within seconds and then read by the model, which takes about ten more. The free server
-        sleeps when nobody visits, so keep this page open after sending: it keeps the server awake.
+        New mail is picked up within seconds and then read by the model, which takes about ten more.
       </p>
       {nothingNew ? (
         <p role="status" className="px-5 pb-3 text-sm text-muted">

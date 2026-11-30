@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
 
+import { AnswerText } from "./answer-text";
 import { useAsk } from "./queries";
 import { stepLabel } from "./steps";
 
@@ -53,12 +54,18 @@ function Bubble({ turn }: { turn: Turn }) {
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap",
-          mine ? "bg-brand text-white" : "bg-canvas text-ink ring-1 ring-line",
+          "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+          mine ? "bg-brand whitespace-pre-wrap text-white" : "bg-canvas text-ink ring-1 ring-line",
         )}
       >
-        {turn.text}
-        {turn.role === "assistant" ? <AnswerExtras turn={turn} /> : null}
+        {turn.role === "assistant" ? (
+          <>
+            <AnswerText text={turn.text} />
+            <AnswerExtras turn={turn} />
+          </>
+        ) : (
+          turn.text
+        )}
       </div>
     </div>
   );

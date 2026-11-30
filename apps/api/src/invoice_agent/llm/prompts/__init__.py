@@ -15,7 +15,7 @@ def repair_prompt(previous_json: str, issues: list[str]) -> str:
     return template.substitute(previous=previous_json, issues="\n".join(f"- {issue}" for issue in issues))
 
 
-CHAT_PROMPT_VERSION = "v1"
+CHAT_PROMPT_VERSION = "v2"
 
 
 def chat_prompt(today: str) -> str:

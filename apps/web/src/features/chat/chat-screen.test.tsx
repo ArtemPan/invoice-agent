@@ -15,9 +15,8 @@ function renderChat() {
 }
 
 function answer(status: number, body: unknown) {
-  const fetchMock = vi.fn(
-    async (_request: Request) =>
-      new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
+  const fetchMock = vi.fn<(request: Request) => Promise<Response>>(
+    async () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
   );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -43,6 +42,21 @@ describe("ChatScreen", () => {
     expect(screen.getByRole("link", { name: /2611-1112 · Lowe and Sons/ })).toHaveAttribute("href", "/documents/d1");
     const [request] = fetchMock.mock.calls[0];
     expect(await request.json()).toEqual({ messages: [{ role: "user", text: "Which invoices need my attention?" }] });
+  });
+
+  it("shows a list in the answer as a list", async () => {
+    answer(200, {
+      answer: "Two invoices need review:\n\n- 032 from Roche\n- 046 from Clark, Newman and Johnson",
+      steps: [],
+      documents: [],
+    });
+    renderChat();
+
+    await userEvent.type(screen.getByLabelText("Your question"), "Anything wrong?{Enter}");
+
+    expect(await screen.findByText("Two invoices need review:")).toBeInTheDocument();
+    const items = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(items).toEqual(["032 from Roche", "046 from Clark, Newman and Johnson"]);
   });
 
   it("explains when the assistant cannot answer", async () => {
